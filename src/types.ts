@@ -19,6 +19,15 @@ export interface ToastStyle {
   messageSize?: number
   iconSize?: number
   cornerRadius?: number
+  /** The card's outline colour. Has no effect unless `borderWidth` is above 0. */
+  borderColor?: string
+  /** The card's outline width in points (dp on Android). Defaults to 0, no border. */
+  borderWidth?: number
+  /**
+   * The card's drop shadow colour. Defaults to black. A light shadow helps the card stand
+   * out on a dark background. Android draws it on API 28 and later.
+   */
+  shadowColor?: string
 }
 
 export interface ToastPreset {

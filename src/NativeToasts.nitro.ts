@@ -16,6 +16,10 @@ export interface NativeToastStyle {
   messageSize: number
   iconSize: number
   cornerRadius: number
+  /** Empty for no border. */
+  borderColor: string
+  borderWidth: number
+  shadowColor: string
 }
 
 export interface NativeToastOptions {

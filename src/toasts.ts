@@ -12,6 +12,8 @@ const defaultStyle: ToastStyle = {
   messageSize: 13,
   iconSize: 19,
   cornerRadius: 22,
+  borderWidth: 0,
+  shadowColor: '#000000',
 }
 
 const state: {
@@ -40,17 +42,22 @@ function toNativeStyle(style: ToastStyle): NativeToastStyle {
   const messageSize = style.messageSize ?? 13
   const iconSize = style.iconSize ?? 19
   const cornerRadius = style.cornerRadius ?? 22
+  const borderWidth = style.borderWidth ?? 0
   if (
     !Number.isFinite(titleSize) ||
     !Number.isFinite(messageSize) ||
     !Number.isFinite(iconSize) ||
     !Number.isFinite(cornerRadius) ||
+    !Number.isFinite(borderWidth) ||
     titleSize <= 0 ||
     messageSize <= 0 ||
     iconSize <= 0 ||
-    cornerRadius < 0
+    cornerRadius < 0 ||
+    borderWidth < 0
   ) {
-    throw new RangeError('Toast font sizes must be positive and corner radius must be nonnegative.')
+    throw new RangeError(
+      'Toast font sizes must be positive and corner radius and border width must be nonnegative.',
+    )
   }
 
   return {
@@ -64,6 +71,9 @@ function toNativeStyle(style: ToastStyle): NativeToastStyle {
     messageSize,
     iconSize,
     cornerRadius,
+    borderColor: style.borderColor ? normalizeHexColor(style.borderColor) : '',
+    borderWidth,
+    shadowColor: normalizeHexColor(style.shadowColor ?? '#000000'),
   }
 }
 

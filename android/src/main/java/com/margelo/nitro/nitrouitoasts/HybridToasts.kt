@@ -105,7 +105,7 @@ private class ToastPresenter {
     return (if (night) darkStyle else lightStyle)
       ?: lightStyle
       ?: darkStyle
-      ?: NativeToastStyle("#ffffff", "#16151d", "#615d72", "", "", "", 15.0, 13.0, 19.0, 22.0)
+      ?: NativeToastStyle("#ffffff", "#16151d", "#615d72", "", "", "", 15.0, 13.0, 19.0, 22.0, "", 0.0, "#000000")
   }
 
   fun configure(light: NativeToastStyle, dark: NativeToastStyle) {
@@ -292,6 +292,14 @@ private class ToastCardView(context: android.content.Context) : LinearLayout(con
     background = GradientDrawable().apply {
       setColor(parseColor(style.background))
       cornerRadius = style.cornerRadius.toFloat() * resources.displayMetrics.density
+      if (style.borderColor.isNotEmpty() && style.borderWidth > 0) {
+        setStroke((style.borderWidth * resources.displayMetrics.density).toInt().coerceAtLeast(1), parseColor(style.borderColor))
+      }
+    }
+    if (android.os.Build.VERSION.SDK_INT >= 28) {
+      val shadow = parseColor(style.shadowColor)
+      outlineSpotShadowColor = shadow
+      outlineAmbientShadowColor = shadow
     }
     title.text = options.title
     title.setTextColor(parseColor(style.title))

@@ -198,7 +198,10 @@ private final class ToastPresenter {
     titleSize: 15,
     messageSize: 13,
     iconSize: 19,
-    cornerRadius: 22
+    cornerRadius: 22,
+    borderColor: "",
+    borderWidth: 0,
+    shadowColor: "#000000"
   )
 }
 
@@ -332,6 +335,9 @@ private final class ToastCardView: UIView {
     backgroundColor = try UIColor(hex: style.background)
     layer.cornerRadius = style.cornerRadius
     layer.cornerCurve = .continuous
+    layer.borderWidth = style.borderColor.isEmpty ? 0 : style.borderWidth
+    layer.borderColor = style.borderColor.isEmpty ? nil : try UIColor(hex: style.borderColor).cgColor
+    layer.shadowColor = try UIColor(hex: style.shadowColor).cgColor
     titleLabel.text = options.title
     messageLabel.text = options.message
     messageLabel.isHidden = options.message.isEmpty

@@ -29,6 +29,22 @@ toasts also update when the appearance changes. Font names are
 resolved by the native platform; font sizes respect the platform's accessibility
 text scaling.
 
+## Border and shadow
+
+`borderColor` and `borderWidth` outline the card; the border is off until
+`borderWidth` is above 0. `shadowColor` sets the card's drop shadow colour
+(default black). A light shadow helps a dark card stand out on a dark screen;
+Android draws shadow colours on API 28 and later.
+
+```ts
+configureToasts({
+	style: {
+		light: { borderColor: '#e4e2ec', borderWidth: 1 },
+		dark: { background: '#000000', shadowColor: '#ffffff' },
+	},
+})
+```
+
 ## Icon fonts
 
 Register an icon font once and name it in `font.icon` to render glyphs from it,

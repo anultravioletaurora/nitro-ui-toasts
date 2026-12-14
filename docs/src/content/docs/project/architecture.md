@@ -15,7 +15,7 @@ nitro-ui-toasts
 ## The style bridge
 
 1. `configureToasts` resolves light and dark styles into flat, serialisable
-   native values: `#rrggbbaa` colours, font names, sizes, and corner radius.
+   native values: 0xRRGGBBAA colour numbers, font names, sizes, and corner radius.
 2. The configuration is sent to the native module, and Dorisha can send an
    updated configuration when its settings change.
 3. `toast.show` sends content and resolved per-toast options; `update` and

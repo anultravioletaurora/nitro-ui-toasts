@@ -31,10 +31,11 @@ export function App() {
     setTimeout(() => toast.update(id, { preset: 'success', title: 'Upload complete' }), 1800)
   }
   const showBottom = () => toast.show({ title: 'Bottom toast', position: 'bottom', duration: 5000 })
-  const showShadow = (shadow: ShadowDemo, title: string) => () => {
-    configureExampleToasts(shadow)
-    toast.show({ preset: 'info', title, message: 'Dark cards need a stronger shadow.' })
-  }
+  const showShadow =
+    (shadow: ShadowDemo, title: string, message = 'Dark cards need a stronger shadow.') => () => {
+      configureExampleToasts(shadow)
+      toast.show({ preset: 'info', title, message })
+    }
   const showColours = () => {
     configureExampleToasts()
     toast.show({ preset: 'success', title: "Hex: '#22c55e'" })
@@ -65,6 +66,7 @@ export function App() {
         action={showShadow('softer', 'shadowOpacity: 0.5, shadowRadius: 32')}
       />
       <ExampleButton label="Colour formats" action={showColours} />
+      <ExampleButton label="Glass" action={showShadow('glass', 'glass: true', 'Liquid Glass on iOS 26 and later.')} />
     </View>
   )
 }

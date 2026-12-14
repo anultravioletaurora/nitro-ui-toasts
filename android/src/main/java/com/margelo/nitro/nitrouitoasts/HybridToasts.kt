@@ -108,7 +108,7 @@ private class ToastPresenter {
     return (if (night) darkStyle else lightStyle)
       ?: lightStyle
       ?: darkStyle
-      ?: NativeToastStyle("#ffffff", "#16151d", "#615d72", "", "", "", 15.0, 13.0, 19.0, 22.0, "", 0.0, "#000000", DEFAULT_SHADOW_OPACITY, DEFAULT_SHADOW_RADIUS)
+      ?: NativeToastStyle(0xffffffffL.toDouble(), 0x16151dffL.toDouble(), 0x615d72ffL.toDouble(), "", "", "", 15.0, 13.0, 19.0, 22.0, null, 0.0, 0x000000ffL.toDouble(), DEFAULT_SHADOW_OPACITY, DEFAULT_SHADOW_RADIUS, false, null)
   }
 
   fun configure(light: NativeToastStyle, dark: NativeToastStyle) {
@@ -296,8 +296,9 @@ private class ToastCardView(context: android.content.Context) : LinearLayout(con
     background = GradientDrawable().apply {
       setColor(parseColor(style.background))
       cornerRadius = style.cornerRadius.toFloat() * resources.displayMetrics.density
-      if (style.borderColor.isNotEmpty() && style.borderWidth > 0) {
-        setStroke((style.borderWidth * resources.displayMetrics.density).toInt().coerceAtLeast(1), parseColor(style.borderColor))
+      val border = style.borderColor
+      if (border != null && style.borderWidth > 0) {
+        setStroke((style.borderWidth * resources.displayMetrics.density).toInt().coerceAtLeast(1), parseColor(border))
       }
     }
     val shadowScale = style.shadowOpacity / DEFAULT_SHADOW_OPACITY
@@ -320,8 +321,7 @@ private class ToastCardView(context: android.content.Context) : LinearLayout(con
     message.textSize = style.messageSize.toFloat()
     message.typeface = if (style.messageFont.isEmpty()) Typeface.DEFAULT else Typeface.create(style.messageFont, Typeface.NORMAL)
     val night = resources.configuration.uiMode and 0x30 == 0x20
-    val tintHex = if (night && options.tintDark.isNotEmpty()) options.tintDark else options.tint
-    val tint = parseColor(tintHex.ifEmpty { style.title })
+    val tint = parseColor((if (night) options.tintDark else null) ?: options.tint ?: style.title)
     icon.setTextColor(tint)
     icon.textSize = style.iconSize.toFloat()
     icon.typeface = if (style.iconFont.isEmpty()) {
@@ -365,21 +365,15 @@ private class ToastCardView(context: android.content.Context) : LinearLayout(con
     else -> name
   }
 
-  private fun parseColor(value: String): Int {
-    val hex = value.removePrefix("#")
-    if (hex.length == 8) {
-      val number = hex.toLongOrNull(16) ?: return Color.BLACK
-      return Color.argb(
-        (number and 0xff).toInt(),
-        ((number shr 24) and 0xff).toInt(),
-        ((number shr 16) and 0xff).toInt(),
-        ((number shr 8) and 0xff).toInt(),
-      )
-    }
-    return try {
-      Color.parseColor(value)
-    } catch (error: IllegalArgumentException) {
-      throw IllegalArgumentException("Invalid toast color: $value", error)
-    }
+  /** Converts the 0xRRGGBBAA number `processColor` returns to an Android colour. */
+  private fun parseColor(value: Double): Int {
+    val number = value.toLong()
+    return Color.argb(
+      (number and 0xff).toInt(),
+      ((number shr 24) and 0xff).toInt(),
+      ((number shr 16) and 0xff).toInt(),
+      ((number shr 8) and 0xff).toInt(),
+    )
   }
+
 }

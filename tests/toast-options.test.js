@@ -32,8 +32,8 @@ describe('resolveToastOptions', () => {
       title: 'Saved',
       message: '',
       icon: 'check-circle',
-      tint: '#22c55eff',
-      tintDark: '',
+      tint: 0x22c55eff,
+      tintDark: undefined,
       haptic: 'success',
       duration: 1800,
       position: 'top',
@@ -46,7 +46,7 @@ describe('resolveToastOptions', () => {
       { title: 'Saved', tint: { light: '#10af8d', dark: '#57e9c9' } },
       defaults,
       'toast-tints',
-    )).toMatchObject({ tint: '#10af8dff', tintDark: '#57e9c9ff' })
+    )).toMatchObject({ tint: 0x10af8dff, tintDark: 0x57e9c9ff })
     expect(() => resolveToastOptions(
       { title: 'Saved', tint: { light: '#10af8d', dark: 'not-a-color' } },
       defaults,
@@ -68,7 +68,7 @@ describe('resolveToastOptions', () => {
       defaults,
       'toast-2',
     )).toMatchObject({
-      tint: '#ffffffff',
+      tint: 0xffffffff,
       duration: 0,
       position: 'bottom',
     })

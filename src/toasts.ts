@@ -16,6 +16,7 @@ const defaultStyle: ToastStyle = {
   shadowColor: '#000000',
   shadowOpacity: 0.16,
   shadowRadius: 16,
+  glass: false,
 }
 
 const state: {
@@ -81,14 +82,24 @@ function toNativeStyle(style: ToastStyle): NativeToastStyle {
     messageSize,
     iconSize,
     cornerRadius,
-    borderColor: style.borderColor ? toNativeColor(style.borderColor) : '',
+    borderColor: style.borderColor !== undefined ? toNativeColor(style.borderColor) : undefined,
     borderWidth,
     shadowColor: toNativeColor(style.shadowColor ?? '#000000'),
     shadowOpacity,
     shadowRadius,
+    glass: style.glass ?? false,
+    glassTint: style.glassTint !== undefined ? toNativeColor(style.glassTint) : undefined,
   }
 }
 
+/**
+ * Sets the toast style, presets and defaults for the whole app. Call it once at startup;
+ * calling it again replaces the previous configuration and restyles a visible toast.
+ * Toasts shown before any call use the built-in style.
+ * @param options The style, presets, position and duration. Omitted settings use the defaults.
+ * @throws If a colour is invalid, a size or radius is out of range, or `shadowOpacity` is not
+ * between 0 and 1.
+ */
 export function configureToasts(options: ConfigureToastsOptions = {}): void {
   const light = { ...defaultStyle, ...options.style?.light }
   const dark = {
@@ -112,6 +123,12 @@ export function configureToasts(options: ConfigureToastsOptions = {}): void {
   state.configured = true
 }
 
+/**
+ * Lifts bottom toasts above app chrome such as a tab bar or mini player.
+ * @param insets.bottom The extra space below bottom toasts, in points (dp on Android),
+ * on top of the safe area.
+ * @throws If `bottom` is negative or not finite.
+ */
 export function setToastInsets(insets: { bottom: number }): void {
   if (!Number.isFinite(insets.bottom) || insets.bottom < 0) {
     throw new RangeError('Toast bottom inset must be finite and nonnegative.')
@@ -123,7 +140,9 @@ export function setToastInsets(insets: { bottom: number }): void {
  * Makes a TrueType or OpenType font available to toast icons under the given name,
  * for use as `style.font.icon`. Icon glyphs can then be passed as the `icon` of a
  * toast or preset.
- * @throws If the data is not a valid font file.
+ * @param name The name to refer to the font by in `style.font.icon`. Must not be empty.
+ * @param data The font file's bytes.
+ * @throws If the name is empty or the data is not a valid font file.
  */
 export function registerToastIconFont(name: string, data: ArrayBuffer): void {
   if (name === '') throw new RangeError('Icon font name must not be empty.')

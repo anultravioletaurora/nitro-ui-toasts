@@ -5,10 +5,13 @@ export * from '#nitro/NativeToasts'
 export type ToastPosition = 'top' | 'bottom'
 export type ToastHaptic = 'none' | 'light' | 'medium' | 'heavy' | 'success' | 'warning' | 'error'
 
+/** A colour as the 0xRRGGBBAA number `processColor` returns. */
+type NativeColor = number
+
 export interface NativeToastStyle {
-  background: string
-  title: string
-  message: string
+  background: NativeColor
+  title: NativeColor
+  message: NativeColor
   titleFont: string
   messageFont: string
   iconFont: string
@@ -16,12 +19,15 @@ export interface NativeToastStyle {
   messageSize: number
   iconSize: number
   cornerRadius: number
-  /** Empty for no border. */
-  borderColor: string
+  /** Undefined for no border. */
+  borderColor?: NativeColor
   borderWidth: number
-  shadowColor: string
+  shadowColor: NativeColor
   shadowOpacity: number
   shadowRadius: number
+  glass: boolean
+  /** Undefined for untinted glass. */
+  glassTint?: NativeColor
 }
 
 export interface NativeToastOptions {
@@ -29,8 +35,10 @@ export interface NativeToastOptions {
   title: string
   message: string
   icon: string
-  tint: string
-  tintDark: string
+  /** Undefined to tint the icon with the title colour. */
+  tint?: NativeColor
+  /** Undefined to use `tint` in dark mode too. */
+  tintDark?: NativeColor
   haptic: ToastHaptic
   duration: number
   position: ToastPosition

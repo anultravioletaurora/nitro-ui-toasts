@@ -96,6 +96,24 @@ Adding `shadowRadius: 32` diffuses it into a softer glow:
 
 ![shadowOpacity 0.5 with shadowRadius 32 on iPhone and Pixel in dark mode](/nitro-ui-toasts/media/shadow-softer.gif)
 
+## Liquid Glass
+
+On iOS 26 and later, `glass: true` draws the card on Liquid Glass, like the
+system's notices when AirPods connect or an Apple Pencil reconnects. The glass
+replaces `background`; `glassTint` tints it. Android and earlier iOS versions
+keep the solid `background`, so set one either way.
+
+```ts
+configureToasts({
+	style: {
+		light: { glass: true },
+		dark: { glass: true, glassTint: 'rgba(28, 26, 39, 0.4)' },
+	},
+})
+```
+
+![A Liquid Glass toast on iPhone, with the solid card on Pixel](/nitro-ui-toasts/media/glass.gif)
+
 ## Icon fonts
 
 Register an icon font once and name it in `font.icon` to render glyphs from it,

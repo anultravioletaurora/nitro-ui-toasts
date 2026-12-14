@@ -189,9 +189,9 @@ private final class ToastPresenter {
   }
 
   private static let defaultStyle = NativeToastStyle(
-    background: "#ffffff",
-    title: "#16151d",
-    message: "#615d72",
+    background: 0xffffffff,
+    title: 0x16151dff,
+    message: 0x615d72ff,
     titleFont: "",
     messageFont: "",
     iconFont: "",
@@ -199,11 +199,13 @@ private final class ToastPresenter {
     messageSize: 13,
     iconSize: 19,
     cornerRadius: 22,
-    borderColor: "",
+    borderColor: nil,
     borderWidth: 0,
-    shadowColor: "#000000",
+    shadowColor: 0x000000ff,
     shadowOpacity: 0.16,
-    shadowRadius: 16
+    shadowRadius: 16,
+    glass: false,
+    glassTint: nil
   )
 }
 
@@ -272,6 +274,8 @@ private final class ToastCardView: UIView {
   private var pressAction: ((String) -> Void)?
   private var appearanceStyles: (light: NativeToastStyle, dark: NativeToastStyle)?
   var options: NativeToastOptions?
+  private let glassView = UIVisualEffectView(effect: nil)
+  private var glassEffect: UIVisualEffect?
 
   override init(frame: CGRect) {
     super.init(frame: frame)
@@ -284,6 +288,16 @@ private final class ToastCardView: UIView {
 
   private func configureViews() {
     layer.masksToBounds = false
+    glassView.isUserInteractionEnabled = false
+    glassView.clipsToBounds = true
+    glassView.translatesAutoresizingMaskIntoConstraints = false
+    addSubview(glassView)
+    NSLayoutConstraint.activate([
+      glassView.leadingAnchor.constraint(equalTo: leadingAnchor),
+      glassView.trailingAnchor.constraint(equalTo: trailingAnchor),
+      glassView.topAnchor.constraint(equalTo: topAnchor),
+      glassView.bottomAnchor.constraint(equalTo: bottomAnchor),
+    ])
     layer.shadowColor = UIColor.black.cgColor
     layer.shadowOpacity = 0.16
     layer.shadowRadius = 16
@@ -344,22 +358,36 @@ private final class ToastCardView: UIView {
     let isDark = traitCollection.userInterfaceStyle == .dark
     let style = isDark ? dark : light
     self.options = options
-    backgroundColor = try UIColor(hex: style.background)
+    if #available(iOS 26.0, *), style.glass {
+      let glass = UIGlassEffect(style: .regular)
+      glass.tintColor = style.glassTint.map(UIColor.init(rgba:))
+      glassEffect = glass
+      glassView.effect = glass
+      glassView.isHidden = false
+      backgroundColor = .clear
+    } else {
+      glassEffect = nil
+      glassView.effect = nil
+      glassView.isHidden = true
+      backgroundColor = UIColor(rgba: style.background)
+    }
     layer.cornerRadius = style.cornerRadius
     layer.cornerCurve = .continuous
-    layer.borderWidth = style.borderColor.isEmpty ? 0 : style.borderWidth
-    layer.borderColor = style.borderColor.isEmpty ? nil : try UIColor(hex: style.borderColor).cgColor
-    layer.shadowColor = try UIColor(hex: style.shadowColor).cgColor
+    glassView.layer.cornerRadius = style.cornerRadius
+    glassView.layer.cornerCurve = .continuous
+    setNeedsLayout()
+    layer.borderWidth = style.borderColor == nil ? 0 : style.borderWidth
+    layer.borderColor = style.borderColor.map { UIColor(rgba: $0).cgColor }
+    layer.shadowColor = UIColor(rgba: style.shadowColor).cgColor
     layer.shadowOpacity = Float(style.shadowOpacity)
     layer.shadowRadius = style.shadowRadius
     titleLabel.text = options.title
     messageLabel.text = options.message
     messageLabel.isHidden = options.message.isEmpty
-    let tintHex = isDark && !options.tintDark.isEmpty ? options.tintDark : options.tint
-    let tint = try UIColor(hex: tintHex.isEmpty ? style.title : tintHex)
+    let tint = UIColor(rgba: (isDark ? options.tintDark : nil) ?? options.tint ?? style.title)
     iconLabel.textColor = tint
-    titleLabel.textColor = try UIColor(hex: style.title)
-    messageLabel.textColor = try UIColor(hex: style.message)
+    titleLabel.textColor = UIColor(rgba: style.title)
+    messageLabel.textColor = UIColor(rgba: style.message)
     titleLabel.font = scaledFont(name: style.titleFont, size: style.titleSize, weight: .semibold)
     messageLabel.font = scaledFont(name: style.messageFont, size: style.messageSize, weight: .regular)
     iconLabel.font = iconFont(name: style.iconFont, size: style.iconSize)
@@ -378,28 +406,71 @@ private final class ToastCardView: UIView {
     }
   }
 
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    layer.shadowPath = UIBezierPath(roundedRect: bounds, cornerRadius: layer.cornerRadius).cgPath
+  }
+
   func show() {
-    alpha = 0
+    let duration = UIAccessibility.isReduceMotionEnabled ? 0.15 : 0.4
     let offset: CGFloat = options?.position == .bottom ? 28 : -28
     transform = CGAffineTransform(translationX: 0, y: offset)
+    // Glass renders blank under a translucent parent, so glass cards materialize the
+    // effect and fade their content and shadow instead of the whole card.
+    let glass = glassEffect
+    if glass != nil {
+      alpha = 1
+      glassView.effect = nil
+      horizontal.alpha = 0
+      fadeShadow(to: layer.shadowOpacity, from: 0, duration: duration)
+    } else {
+      alpha = 0
+    }
     UIView.animate(
-      withDuration: UIAccessibility.isReduceMotionEnabled ? 0.15 : 0.4,
+      withDuration: duration,
       delay: 0,
       usingSpringWithDamping: UIAccessibility.isReduceMotionEnabled ? 1 : 0.76,
       initialSpringVelocity: 0,
       options: [.beginFromCurrentState, .allowUserInteraction]
     ) {
-      self.alpha = 1
+      if let glass {
+        self.glassView.effect = glass
+        self.horizontal.alpha = 1
+      } else {
+        self.alpha = 1
+      }
       self.transform = .identity
     }
   }
 
   func hide(completion: @escaping () -> Void) {
+    let duration = UIAccessibility.isReduceMotionEnabled ? 0.1 : 0.2
     let offset: CGFloat = options?.position == .bottom ? 28 : -28
-    UIView.animate(withDuration: UIAccessibility.isReduceMotionEnabled ? 0.1 : 0.2, animations: {
-      self.alpha = 0
+    let isGlass = glassEffect != nil
+    if isGlass {
+      fadeShadow(to: 0, from: layer.shadowOpacity, duration: duration)
+    }
+    UIView.animate(withDuration: duration, animations: {
+      if isGlass {
+        self.glassView.effect = nil
+        self.horizontal.alpha = 0
+      } else {
+        self.alpha = 0
+      }
       self.transform = CGAffineTransform(translationX: 0, y: offset)
     }, completion: { _ in completion() })
+  }
+
+  private func fadeShadow(to target: Float, from start: Float, duration: TimeInterval) {
+    let animation = CABasicAnimation(keyPath: "shadowOpacity")
+    animation.fromValue = start
+    animation.toValue = target
+    animation.duration = duration
+    if target == 0 {
+      animation.fillMode = .forwards
+      animation.isRemovedOnCompletion = false
+    }
+    layer.add(animation, forKey: "shadowOpacity")
   }
 
   @objc private func handleTap() {
@@ -455,18 +526,14 @@ private final class ToastCardView: UIView {
 }
 
 private extension UIColor {
-  convenience init(hex: String) throws {
-    let value = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
-    guard
-      (value.count == 6 || value.count == 8),
-      let number = UInt64(value, radix: 16)
-    else {
-      throw RuntimeError("Invalid toast color: \(hex)")
-    }
-    let red = Double((number >> (value.count == 6 ? 16 : 24)) & 0xff) / 255
-    let green = Double((number >> (value.count == 6 ? 8 : 16)) & 0xff) / 255
-    let blue = Double((number >> (value.count == 6 ? 0 : 8)) & 0xff) / 255
-    let alpha = value.count == 6 ? 1.0 : Double(number & 0xff) / 255
-    self.init(red: red, green: green, blue: blue, alpha: alpha)
+  /// Creates a colour from the 0xRRGGBBAA number `processColor` returns.
+  convenience init(rgba value: Double) {
+    let number = UInt32(truncatingIfNeeded: Int64(value))
+    self.init(
+      red: Double((number >> 24) & 0xff) / 255,
+      green: Double((number >> 16) & 0xff) / 255,
+      blue: Double((number >> 8) & 0xff) / 255,
+      alpha: Double(number & 0xff) / 255
+    )
   }
 }

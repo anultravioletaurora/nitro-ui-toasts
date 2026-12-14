@@ -2,12 +2,13 @@ import type { ToastStyle } from 'nitro-ui-toasts'
 import { dorishaToasts } from 'nitro-ui-toasts/dorisha'
 import dorisha from './dorisha'
 
-export type ShadowDemo = 'default' | 'stronger' | 'softer'
+export type ShadowDemo = 'default' | 'stronger' | 'softer' | 'glass'
 
 const shadows: Record<ShadowDemo, Partial<ToastStyle>> = {
   default: {},
   stronger: { shadowOpacity: 0.5 },
   softer: { shadowOpacity: 0.5, shadowRadius: 32 },
+  glass: { glass: true },
 }
 
 let stop: (() => void) | undefined

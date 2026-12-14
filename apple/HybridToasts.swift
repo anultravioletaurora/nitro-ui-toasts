@@ -96,7 +96,7 @@ private final class ToastPresenter {
     if currentID != options.id {
       toastView?.removeFromSuperview()
       window?.isHidden = true
-      window = UIWindow(windowScene: scene)
+      window = ToastWindow(windowScene: scene)
       window?.windowLevel = .alert + 1
       window?.backgroundColor = .clear
       let controller = ToastViewController()
@@ -203,6 +203,16 @@ private final class ToastPresenter {
     borderWidth: 0,
     shadowColor: "#000000"
   )
+}
+
+/// A window that only takes touches on the toast card, so the app keeps receiving
+/// touches everywhere else, such as a drag on a sheet, while a toast is showing.
+@MainActor
+private final class ToastWindow: UIWindow {
+  override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+    let view = super.hitTest(point, with: event)
+    return view === self || view === rootViewController?.view ? nil : view
+  }
 }
 
 @MainActor

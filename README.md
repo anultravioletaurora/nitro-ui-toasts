@@ -7,7 +7,7 @@ JavaScript provides the API and forwards theme configuration.
 ## Install
 
 ```sh
-bun add nitro-ui-toasts@0.3.0
+bun add nitro-ui-toasts@0.3.1
 ```
 
 Add the module to NitroUI's native module list and prepare the app:

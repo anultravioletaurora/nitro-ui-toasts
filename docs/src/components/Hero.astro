@@ -1,0 +1,215 @@
+---
+import { LinkButton } from '@astrojs/starlight/components'
+
+const { data } = Astro.locals.starlightRoute.entry
+const { title = data.title, tagline, actions = [] } = data.hero || {}
+
+const stack = [
+	{ tone: 'success', title: 'Playlist saved', message: 'Added 12 tracks to Late Drives' },
+	{ tone: 'info', title: 'Back online', message: 'Syncing your library' },
+	{ tone: 'error', title: 'Upload failed', message: 'Tap to try again' },
+]
+---
+
+<div class="t-hero">
+	<div class="copy">
+		<p class="kicker"><span class="dot"></span> For NitroUI apps</p>
+		<h1 id="_top" data-page-title set:html={title} />
+		{tagline && <p class="tagline" set:html={tagline} />}
+		{
+			actions.length > 0 && (
+				<div class="actions">
+					{actions.map(({ link: href, text, variant, icon }) => (
+						<LinkButton {href} {variant} icon={icon}>
+							{text}
+						</LinkButton>
+					))}
+				</div>
+			)
+		}
+	</div>
+
+	<div class="phone" aria-hidden="true">
+		<div class="app-header">
+			<strong>Activity</strong>
+			<span>9:41</span>
+		</div>
+
+		<ol class="stack">
+			{
+				stack.map((t, i) => (
+					<li class:list={['toast', t.tone]} style={`--i: ${i}`}>
+						<span class="badge" />
+						<span class="text">
+							<strong>{t.title}</strong>
+							<span>{t.message}</span>
+						</span>
+					</li>
+				))
+			}
+		</ol>
+	</div>
+</div>
+
+<style>
+	.t-hero {
+		display: grid;
+		gap: 3rem;
+		align-items: center;
+		padding-block: 2rem 3rem;
+	}
+	@media (min-width: 64rem) {
+		.t-hero {
+			grid-template-columns: 1.15fr 1fr;
+			padding-block: 4rem;
+		}
+	}
+
+	.kicker {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 0 0 1.25rem;
+		padding: 0.3rem 0.85rem 0.3rem 0.6rem;
+		border-radius: 999px;
+		background: var(--t-glass);
+		border: 1px solid var(--t-glass-border);
+		box-shadow: var(--t-shadow);
+		font-size: var(--sl-text-sm);
+		font-weight: 600;
+		color: var(--sl-color-gray-2);
+	}
+	.kicker .dot {
+		width: 0.55rem;
+		height: 0.55rem;
+		border-radius: 50%;
+		background: #22c55e;
+		box-shadow: 0 0 0 3px rgb(34 197 94 / 0.25);
+	}
+
+	h1,
+	h1#_top {
+		margin: 0;
+		font-family: var(--t-display);
+		font-variation-settings: 'opsz' 96;
+		font-weight: 800;
+		font-size: clamp(3.25rem, 8vw, 6rem);
+		line-height: 0.95;
+		letter-spacing: -0.045em;
+		color: var(--sl-color-white);
+	}
+	h1 :global(span) {
+		background: linear-gradient(100deg, #ff8a65, var(--sl-color-accent) 55%, #3ecf9a);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+	}
+
+	.tagline {
+		max-width: 34rem;
+		margin: 1.5rem 0 0;
+		font-size: clamp(1.05rem, 2vw, 1.25rem);
+		line-height: 1.55;
+		color: var(--sl-color-gray-2);
+	}
+	.tagline :global(strong) {
+		color: var(--sl-color-white);
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 2rem;
+	}
+
+	/* A phone mockup with a stack of native toast examples. */
+	.phone {
+		position: relative;
+		justify-self: center;
+		width: min(100%, 23rem);
+		height: 24rem;
+		padding: 1rem;
+		border-radius: 3rem 3rem 1.5rem 1.5rem;
+		background: var(--t-glass);
+		border: 1px solid var(--t-glass-border);
+		box-shadow: var(--t-shadow);
+		backdrop-filter: blur(20px);
+		-webkit-backdrop-filter: blur(20px);
+		overflow: hidden;
+	}
+
+	.app-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0.5rem 0.75rem;
+		color: var(--sl-color-gray-2);
+		font-size: var(--sl-text-sm);
+	}
+
+	.stack {
+		list-style: none;
+		position: absolute;
+		inset: auto 1rem 1.25rem;
+		margin: 0;
+		padding: 0;
+		display: grid;
+	}
+	.toast {
+		grid-area: 1 / 1;
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		margin: 0;
+		padding: 0.85rem 1rem;
+		border-radius: 1.25rem;
+		background: var(--sl-color-black);
+		border: 1px solid var(--sl-color-gray-5);
+		box-shadow: var(--t-shadow);
+		transform: translateY(calc(var(--i) * -0.85rem)) scale(calc(1 - var(--i) * 0.06));
+		transform-origin: top center;
+		z-index: calc(3 - var(--i));
+		animation: settle 700ms cubic-bezier(0.2, 1.3, 0.4, 1) both;
+		animation-delay: calc((2 - var(--i)) * 180ms);
+	}
+	.toast:not(:first-child) .text {
+		opacity: 0.35;
+	}
+	@keyframes settle {
+		from {
+			opacity: 0;
+			transform: translateY(2rem) scale(0.9);
+		}
+	}
+	.badge {
+		flex: none;
+		width: 2rem;
+		height: 2rem;
+		border-radius: 50%;
+	}
+	.success .badge {
+		background: #22c55e;
+	}
+	.info .badge {
+		background: var(--sl-color-accent);
+	}
+	.error .badge {
+		background: #f0533f;
+	}
+	.text {
+		display: grid;
+		font-size: var(--sl-text-sm);
+		line-height: 1.3;
+	}
+	.text span {
+		color: var(--sl-color-gray-3);
+		font-size: var(--sl-text-xs);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.toast {
+			animation: none;
+		}
+	}
+</style>

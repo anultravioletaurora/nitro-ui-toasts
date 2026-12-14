@@ -1,0 +1,6 @@
+{
+  "name": "example",
+  "bundler": {
+    "plugins": ["unistyles/bundler", "dorisha/bundler"]
+  }
+}

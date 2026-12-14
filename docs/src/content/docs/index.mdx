@@ -1,0 +1,60 @@
+---
+title: nitro-ui-toasts
+description: Native, themeable toasts for NitroUI apps, drawn in Swift and Kotlin.
+template: splash
+hero:
+  title: Toasts that feel <span>native</span>
+  tagline: Drawn in Swift and Kotlin, above your app's content, in <strong>your colours and fonts</strong>.
+  actions:
+    - text: Get started
+      link: start-here/introduction/
+      variant: primary
+      icon: right-arrow
+    - text: View on GitHub
+      link: https://github.com/anultravioletaurora/nitro-ui-toasts
+      variant: secondary
+      icon: external
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components'
+
+<div class="stack-rule" aria-hidden="true"></div>
+
+## One line to show, one config to style
+
+```ts
+import { toast } from 'nitro-ui-toasts'
+
+toast.show({ preset: 'success', title: 'Saved', message: 'Playlist updated' })
+const id = toast.show({ preset: 'loading', title: 'Uploading', duration: 'persistent' })
+toast.update(id, { preset: 'success', title: 'Uploaded' })
+```
+
+## What's in the box
+
+<CardGrid>
+	<Card title="Native, not JS views" icon="rocket">
+		Drawn in their own window, so they sit above native modals, sheets, navigation and the keyboard.
+	</Card>
+	<Card title="Your theme" icon="pencil">
+		Configure light and dark colours, native fonts, sizes, and presets.
+	</Card>
+	<Card title="Drop-inspired iOS cards" icon="mobile-android">
+		Centered, springing alert cards on iOS; Android keeps its custom native overlay.
+	</Card>
+	<Card title="Update and dismiss" icon="random">
+		Keep a toast visible, update it in place, or dismiss it by ID.
+	</Card>
+	<Card title="Haptics and accessibility" icon="heart">
+		Native haptics, screen-reader announcements, and longer timing when a screen reader is on.
+	</Card>
+	<Card title="Works with Dorisha" icon="puzzle">
+		Use it on its own, or derive toast colours from your Dorisha theme with `dorishaToasts()`.
+	</Card>
+</CardGrid>
+
+<div class="stack-rule" aria-hidden="true"></div>
+
+## A sibling library
+
+nitro-ui-toasts is a standalone sibling to [Dorisha](https://github.com/anultravioletaurora/Dorisha): use it by itself, or share Dorisha's theme through the optional adapter. Read the [introduction](start-here/introduction/) or the [roadmap](project/roadmap/).

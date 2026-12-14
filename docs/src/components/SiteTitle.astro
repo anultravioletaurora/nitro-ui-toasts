@@ -1,0 +1,34 @@
+---
+import { logos } from 'virtual:starlight/user-images'
+import config from 'virtual:starlight/user-config'
+const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute
+---
+
+<a href={siteTitleHref} class="t-title" translate="no">
+	{config.logo && logos.dark && <img src={logos.dark.src} alt="" width="40" height="28" />}
+	<span class="wordmark" aria-hidden="true">toasts</span>
+	<span class="sr-only">{siteTitle}</span>
+</a>
+
+<style>
+	.t-title {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+		text-decoration: none;
+		color: var(--sl-color-white);
+		white-space: nowrap;
+	}
+	img {
+		height: 1.6rem;
+		width: auto;
+	}
+	.wordmark {
+		font-family: var(--t-display);
+		font-variation-settings: 'opsz' 96;
+		font-weight: 800;
+		font-size: 1.5rem;
+		letter-spacing: -0.03em;
+		line-height: 1;
+	}
+</style>

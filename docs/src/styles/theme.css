@@ -1,0 +1,256 @@
+/*
+ * nitro-ui-toasts docs theme.
+ * Native notifications: soft colour washes behind surfaces, pill and capsule
+ * shapes, a friendly grotesque for headings, and an iris accent.
+ */
+
+:root {
+	--t-accent: #5146e5;
+	--t-accent-bright: #a5a0ff;
+	--t-display: 'Bricolage Grotesque Variable', 'Avenir Next', system-ui, sans-serif;
+	--t-radius: 1.5rem;
+	--t-radius-sm: 1rem;
+	--t-glass: rgb(255 255 255 / 0.6);
+	--t-glass-border: rgb(255 255 255 / 0.9);
+	--t-shadow: 0 1px 2px rgb(22 21 29 / 0.06), 0 10px 30px -12px rgb(22 21 29 / 0.18);
+
+	--sl-font: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--sl-font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+	--sl-nav-height: 4rem;
+	--sl-content-width: 46rem;
+}
+
+/* Dark: a late-night lock screen. */
+:root {
+	--sl-color-white: #f3f2f8;
+	--sl-color-gray-1: #e2e0ec;
+	--sl-color-gray-2: #c0bdd0;
+	--sl-color-gray-3: #8d89a3;
+	--sl-color-gray-4: #5c5872;
+	--sl-color-gray-5: #2e2b3d;
+	--sl-color-gray-6: #1c1a27;
+	--sl-color-black: #0e0d14;
+
+	--sl-color-accent-low: #26224f;
+	--sl-color-accent: #7a72ff;
+	--sl-color-accent-high: var(--t-accent-bright);
+
+	--sl-color-bg-nav: rgb(14 13 20 / 0.7);
+	--sl-color-bg-sidebar: transparent;
+	--sl-color-bg-accent: var(--t-accent-bright);
+	--sl-color-text-invert: #0e0d14;
+
+	--t-glass: rgb(28 26 39 / 0.6);
+	--t-glass-border: rgb(255 255 255 / 0.08);
+	--t-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 36px -14px rgb(0 0 0 / 0.7);
+	--t-wash-1: rgb(255 140 105 / 0.16);
+	--t-wash-2: rgb(122 114 255 / 0.22);
+	--t-wash-3: rgb(64 214 160 / 0.12);
+}
+
+/* Light: a bright morning. */
+:root[data-theme='light'] {
+	--sl-color-white: #16151d;
+	--sl-color-gray-1: #24222f;
+	--sl-color-gray-2: #3b3848;
+	--sl-color-gray-3: #615d72;
+	--sl-color-gray-4: #9893ab;
+	--sl-color-gray-5: #dcd9e8;
+	--sl-color-gray-6: #efedf6;
+	--sl-color-gray-7: #f6f5fb;
+	--sl-color-black: #fbfaff;
+
+	--sl-color-accent-low: #e5e2ff;
+	--sl-color-accent: var(--t-accent);
+	--sl-color-accent-high: #2f27a8;
+
+	--sl-color-bg-nav: rgb(251 250 255 / 0.7);
+	--sl-color-bg-sidebar: transparent;
+	--sl-color-bg-accent: var(--t-accent);
+	--sl-color-text-invert: #ffffff;
+
+	--t-glass: rgb(255 255 255 / 0.62);
+	--t-glass-border: rgb(255 255 255 / 0.95);
+	--t-shadow: 0 1px 2px rgb(22 21 29 / 0.06), 0 10px 30px -12px rgb(22 21 29 / 0.18);
+	--t-wash-1: rgb(255 176 148 / 0.45);
+	--t-wash-2: rgb(176 168 255 / 0.45);
+	--t-wash-3: rgb(140 230 196 / 0.35);
+}
+
+/* Soft colour washes behind everything, like a wallpaper behind notifications. */
+body {
+	background:
+		radial-gradient(40rem 28rem at 8% -6rem, var(--t-wash-1), transparent 70%),
+		radial-gradient(44rem 30rem at 92% -4rem, var(--t-wash-2), transparent 70%),
+		radial-gradient(36rem 26rem at 50% 18rem, var(--t-wash-3), transparent 70%),
+		var(--sl-color-black);
+	background-attachment: fixed;
+}
+
+/* ── Header: frosted. ── */
+
+header.header {
+	backdrop-filter: blur(18px) saturate(1.4);
+	-webkit-backdrop-filter: blur(18px) saturate(1.4);
+	border-bottom: 1px solid var(--t-glass-border);
+}
+
+header.header site-search > button {
+	border-radius: 999px;
+	background: var(--t-glass);
+}
+
+/* ── Headings ── */
+
+.sl-markdown-content :is(h1, h2, h3, h4),
+h1#_top {
+	font-family: var(--t-display);
+	color: var(--sl-color-white);
+	letter-spacing: -0.02em;
+	font-variation-settings: 'opsz' 72;
+}
+
+h1#_top {
+	font-weight: 750;
+	font-size: clamp(2.3rem, 5vw, 3.1rem);
+	line-height: 1.05;
+	font-variation-settings: 'opsz' 96;
+}
+
+.sl-markdown-content h2 {
+	font-weight: 700;
+}
+.sl-markdown-content h3 {
+	font-weight: 650;
+	font-variation-settings: 'opsz' 36;
+}
+.sl-markdown-content h4 {
+	font-weight: 650;
+	font-variation-settings: 'opsz' 24;
+}
+
+/* ── Sidebar ── */
+
+.sidebar-content .large,
+.sidebar-content summary .group-label {
+	font-family: var(--t-display);
+	font-weight: 700;
+	font-size: var(--sl-text-base);
+	color: var(--sl-color-white);
+}
+
+.sidebar-content a[aria-current='page'] {
+	background: var(--sl-color-accent-low);
+	color: var(--sl-color-accent-high);
+	border-radius: 999px;
+	font-weight: 600;
+}
+
+/* ── Surfaces: frosted cards, like stacked notifications. ── */
+
+.card,
+.sl-link-card,
+.starlight-aside,
+.expressive-code .frame,
+.sl-markdown-content table,
+.pagination-links a {
+	border-radius: var(--t-radius) !important;
+	box-shadow: var(--t-shadow);
+}
+
+.card {
+	--sl-card-border: var(--t-glass-border) !important;
+	--sl-card-bg: var(--t-glass) !important;
+	background: var(--t-glass);
+	backdrop-filter: blur(16px);
+	-webkit-backdrop-filter: blur(16px);
+}
+.card .title {
+	font-family: var(--t-display);
+	font-weight: 700;
+}
+.card .icon {
+	color: var(--sl-color-accent) !important;
+	background: var(--sl-color-accent-low) !important;
+	border: 0 !important;
+	border-radius: 999px !important;
+	padding: 0.35rem;
+}
+
+.expressive-code .frame {
+	border-radius: var(--t-radius-sm) !important;
+	overflow: hidden;
+}
+
+.sl-markdown-content table {
+	display: table;
+	border-collapse: separate;
+	border-spacing: 0;
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: var(--t-radius-sm) !important;
+	overflow: hidden;
+	background: var(--t-glass);
+}
+.sl-markdown-content :is(th, td) {
+	border-bottom: 1px solid var(--sl-color-gray-5);
+}
+.sl-markdown-content tr:last-child td {
+	border-bottom: 0;
+}
+.sl-markdown-content th {
+	font-family: var(--t-display);
+	font-weight: 650;
+}
+
+.sl-markdown-content :not(pre) > code {
+	border-radius: 0.45rem;
+}
+
+.sl-markdown-content a:not(:where(.not-content *)) {
+	text-decoration-thickness: 2px;
+	text-decoration-color: color-mix(in srgb, var(--sl-color-accent) 35%, transparent);
+	text-underline-offset: 0.22em;
+}
+
+.sl-link-button {
+	border-radius: 999px;
+	padding-inline: 1.5rem;
+	font-weight: 600;
+}
+.sl-link-button.primary {
+	background: var(--sl-color-accent);
+	border-color: var(--sl-color-accent);
+	color: #fff;
+}
+.sl-link-button.secondary {
+	background: var(--t-glass);
+	border: 1px solid var(--t-glass-border);
+	color: var(--sl-color-white);
+	box-shadow: var(--t-shadow);
+}
+
+[data-has-hero] .content-panel:first-of-type .sl-container {
+	max-width: 76rem;
+}
+
+/* A short centred divider: three stacked pills, like a collapsed toast stack. */
+.stack-rule {
+	display: grid;
+	justify-items: center;
+	gap: 4px;
+	margin-block: 3rem !important;
+}
+.stack-rule::before,
+.stack-rule::after {
+	content: '';
+	height: 6px;
+	border-radius: 999px;
+	background: var(--sl-color-gray-5);
+}
+.stack-rule::before {
+	width: 5rem;
+}
+.stack-rule::after {
+	width: 3.5rem;
+	opacity: 0.6;
+}

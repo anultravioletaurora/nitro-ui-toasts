@@ -1,0 +1,65 @@
+{
+  "name": "nitro-ui-toasts",
+  "version": "0.1.0",
+  "description": "Native, themeable toast notifications for NitroUI",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anultravioletaurora/nitro-ui-toasts.git"
+  },
+  "homepage": "https://anultravioletaurora.github.io/nitro-ui-toasts/",
+  "bugs": {
+    "url": "https://github.com/anultravioletaurora/nitro-ui-toasts/issues"
+  },
+  "type": "module",
+  "workspaces": ["example"],
+  "source": "src/index.ts",
+  "module": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./dorisha": {
+      "types": "./src/dorisha.ts",
+      "default": "./src/dorisha.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "apple",
+    "android",
+    "nitrogen",
+    "nitro.json",
+    "Package.swift",
+    "README.md"
+  ],
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
+  "scripts": {
+    "prepack": "npm run specs",
+    "specs": "nitrogen && tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "peerDependenciesMeta": {
+    "dorisha": {
+      "optional": true
+    }
+  },
+  "peerDependencies": {
+    "dorisha": ">=0.2.1",
+    "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+    "nitro-ui-renderer": ">=0.6.1"
+  },
+  "devDependencies": {
+    "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+    "nitrogen": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+    "typescript": "^6.0.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

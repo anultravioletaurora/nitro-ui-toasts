@@ -1,0 +1,96 @@
+import { NativeToasts, type NativeToastStyle } from './NativeToasts.nitro'
+import { normalizeHexColor } from './color'
+import { toMilliseconds } from './duration'
+import type { ConfigureToastsOptions, ToastStyle } from './types'
+
+const defaultStyle: ToastStyle = {
+  background: '#ffffff',
+  title: '#16151d',
+  message: '#615d72',
+  font: {},
+  titleSize: 15,
+  messageSize: 13,
+  cornerRadius: 22,
+}
+
+const state: {
+  configured: boolean
+  light: NativeToastStyle
+  dark: NativeToastStyle
+  presets: ConfigureToastsOptions['presets']
+  position: 'top' | 'bottom'
+  duration: number
+} = {
+  configured: false,
+  light: toNativeStyle(defaultStyle),
+  dark: toNativeStyle({
+    ...defaultStyle,
+    background: '#1c1a27',
+    title: '#f3f2f8',
+    message: '#a9a5b8',
+  }),
+  presets: {},
+  position: 'top',
+  duration: 3000,
+}
+
+function toNativeStyle(style: ToastStyle): NativeToastStyle {
+  const titleSize = style.titleSize ?? 15
+  const messageSize = style.messageSize ?? 13
+  const cornerRadius = style.cornerRadius ?? 22
+  if (
+    !Number.isFinite(titleSize) ||
+    !Number.isFinite(messageSize) ||
+    !Number.isFinite(cornerRadius) ||
+    titleSize <= 0 ||
+    messageSize <= 0 ||
+    cornerRadius < 0
+  ) {
+    throw new RangeError('Toast font sizes must be positive and corner radius must be nonnegative.')
+  }
+
+  return {
+    background: normalizeHexColor(style.background),
+    title: normalizeHexColor(style.title),
+    message: normalizeHexColor(style.message),
+    titleFont: style.font?.title ?? '',
+    messageFont: style.font?.message ?? '',
+    titleSize,
+    messageSize,
+    cornerRadius,
+  }
+}
+
+export function configureToasts(options: ConfigureToastsOptions = {}): void {
+  const light = { ...defaultStyle, ...options.style?.light }
+  const dark = {
+    ...defaultStyle,
+    background: '#1c1a27',
+    title: '#f3f2f8',
+    message: '#a9a5b8',
+    ...options.style?.dark,
+  }
+
+  const nativeLight = toNativeStyle(light)
+  const nativeDark = toNativeStyle(dark)
+  const duration = toMilliseconds(options.duration ?? 3000)
+  NativeToasts.configure(nativeLight, nativeDark)
+
+  state.light = nativeLight
+  state.dark = nativeDark
+  state.presets = options.presets ?? {}
+  state.position = options.position ?? 'top'
+  state.duration = duration
+  state.configured = true
+}
+
+export function setToastInsets(insets: { bottom: number }): void {
+  if (!Number.isFinite(insets.bottom) || insets.bottom < 0) {
+    throw new RangeError('Toast bottom inset must be finite and nonnegative.')
+  }
+  NativeToasts.setBottomInset(insets.bottom)
+}
+
+export function getToastConfiguration() {
+  return state
+}

@@ -1,0 +1,67 @@
+# nitro-ui-toasts
+
+Native, themeable toast notifications for NitroUI, implemented as a Nitro `bare`
+module. Swift and Kotlin own presentation, animation, haptics, and accessibility;
+JavaScript provides the API and forwards theme configuration.
+
+## Install
+
+```sh
+bun add nitro-ui-toasts@0.1.0
+```
+
+Add the module to NitroUI's native module list and prepare the app:
+
+```json
+{
+  "modules": ["node_modules/nitro-ui-toasts"]
+}
+```
+
+## Configure and show a toast
+
+```ts
+import { configureToasts, toast } from 'nitro-ui-toasts'
+
+configureToasts({
+  style: {
+    light: { background: '#ffffff', title: '#16151d', message: '#615d72' },
+    dark: { background: '#1c1a27', title: '#f3f2f8', message: '#a9a5b8' },
+  },
+  presets: {
+    success: { icon: 'check-circle', tint: '#22c55e', haptic: 'success' },
+    error: { icon: 'alert', tint: '#f0533f', haptic: 'error' },
+  },
+})
+
+toast.show({ preset: 'success', title: 'Saved', message: 'Playlist updated' })
+```
+
+The initial release includes top/bottom capsule toasts, update/dismiss, themes,
+presets, swipe-to-dismiss, native haptics, and screen-reader announcements.
+The iOS card uses a centered, Drop-inspired layout and springs in from the
+selected edge. Android keeps the custom native overlay and its full feature
+set. This is not a Dynamic Island or Live Activity integration. Camera cutout
+presenters, actions, promise toasts, queueing, and richer material surfaces are
+not implemented yet.
+
+## Dorisha
+
+Use the optional `dorishaToasts()` adapter to derive toast styles from Dorisha's
+active palette and mode:
+
+```ts
+import { dorishaToasts } from 'nitro-ui-toasts/dorisha'
+import dorisha from './dorisha'
+
+const unsubscribe = dorishaToasts(dorisha, {
+  style: (theme) => ({
+    background: String(theme.background),
+    title: String(theme.foreground),
+    message: String(theme['muted-foreground']),
+  }),
+})
+```
+
+Call the returned unsubscribe function if the adapter should stop following
+Dorisha settings.

@@ -22,6 +22,9 @@ import java.io.File
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.FutureTask
 
+private const val DEFAULT_SHADOW_OPACITY = 0.16
+private const val DEFAULT_SHADOW_RADIUS = 16.0
+
 class HybridToasts : HybridNativeToastsSpec() {
   companion object : HybridNativeToastsSpec.Companion {
     private val main = Handler(Looper.getMainLooper())
@@ -105,7 +108,7 @@ private class ToastPresenter {
     return (if (night) darkStyle else lightStyle)
       ?: lightStyle
       ?: darkStyle
-      ?: NativeToastStyle("#ffffff", "#16151d", "#615d72", "", "", "", 15.0, 13.0, 19.0, 22.0, "", 0.0, "#000000")
+      ?: NativeToastStyle("#ffffff", "#16151d", "#615d72", "", "", "", 15.0, 13.0, 19.0, 22.0, "", 0.0, "#000000", DEFAULT_SHADOW_OPACITY, DEFAULT_SHADOW_RADIUS)
   }
 
   fun configure(light: NativeToastStyle, dark: NativeToastStyle) {
@@ -120,6 +123,7 @@ private class ToastPresenter {
     if (activeId != options.id) dismiss(null, animate = false)
 
     val view = activeView ?: ToastCardView(activity).also { card ->
+      card.apply(currentStyle(), options)
       val decor = activity.window.decorView
       val token = decor.windowToken ?: throw IllegalStateException("The NitroUI Activity window is not attached.")
       val manager = activity.getSystemService(WindowManager::class.java)
@@ -296,8 +300,13 @@ private class ToastCardView(context: android.content.Context) : LinearLayout(con
         setStroke((style.borderWidth * resources.displayMetrics.density).toInt().coerceAtLeast(1), parseColor(style.borderColor))
       }
     }
+    val shadowScale = style.shadowOpacity / DEFAULT_SHADOW_OPACITY
+    val radiusScale = style.shadowRadius / DEFAULT_SHADOW_RADIUS
+    elevation = 12 * resources.displayMetrics.density * (radiusScale * shadowScale.coerceAtLeast(1.0)).toFloat()
     if (android.os.Build.VERSION.SDK_INT >= 28) {
-      val shadow = parseColor(style.shadowColor)
+      val color = parseColor(style.shadowColor)
+      val alpha = (Color.alpha(color) * shadowScale.coerceAtMost(1.0)).toInt()
+      val shadow = Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
       outlineSpotShadowColor = shadow
       outlineAmbientShadowColor = shadow
     }

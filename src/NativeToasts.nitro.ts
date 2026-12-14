@@ -20,6 +20,8 @@ export interface NativeToastStyle {
   borderColor: string
   borderWidth: number
   shadowColor: string
+  shadowOpacity: number
+  shadowRadius: number
 }
 
 export interface NativeToastOptions {

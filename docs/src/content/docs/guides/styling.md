@@ -6,8 +6,10 @@ sidebar:
 ---
 
 Toast appearance is configured globally with `configureToasts`. Light and dark
-styles contain hex colours, optional native font names, font sizes, and a
-numeric corner radius. Colours accept `#RRGGBB` or `#RRGGBBAA`.
+styles contain colours, optional native font names, font sizes, and a
+numeric corner radius. Colours and tints take any NitroUI `ColorValue`: hex,
+`rgb()`/`rgba()`, `hsl()`, a named colour, a `0xRRGGBBAA` number, or a theme
+colour such as `theme.background`.
 
 ## Style
 
@@ -29,6 +31,29 @@ toasts also update when the appearance changes. Font names are
 resolved by the native platform; font sizes respect the platform's accessibility
 text scaling.
 
+## Colours
+
+Pass theme colours straight through; there is no need to convert them to hex
+first. Tints take the same values, one for both appearances or one per
+appearance.
+
+```ts
+dorishaToasts(dorisha, {
+	style: (theme) => ({
+		background: theme.background,
+		title: theme.foreground,
+		message: theme['muted-foreground'],
+	}),
+	presets: (themes) => ({
+		success: { icon: 'check-circle', tint: '#22c55e' },
+		error: { icon: 'alert', tint: 'rgb(240, 83, 63)' },
+		info: { icon: 'i', tint: { light: themes.light.primary, dark: themes.dark.primary } },
+	}),
+})
+```
+
+![A hex, an rgb() and a theme tint on iPhone and Pixel](/nitro-ui-toasts/media/colours.gif)
+
 ## Border and shadow
 
 `borderColor` and `borderWidth` outline the card; the border is off until
@@ -36,14 +61,40 @@ text scaling.
 (default black). A light shadow helps a dark card stand out on a dark screen;
 Android draws shadow colours on API 28 and later.
 
+`shadowOpacity` sets how strong the shadow is, from 0 to 1 (default 0.16).
+A stronger shadow helps the card stand out against a dark screen. Android caps
+how dark an elevation shadow can be, so values above the default raise the
+card's elevation instead: the shadow spreads further but darkens only slightly.
+Values below the default fade the shadow colour.
+
+`shadowRadius` sets how far the shadow spreads, in points (default 16). A larger
+radius gives a softer, more diffuse shadow. Android has no separate blur, so it
+scales the card's elevation with the radius.
+
 ```ts
 configureToasts({
 	style: {
 		light: { borderColor: '#e4e2ec', borderWidth: 1 },
-		dark: { background: '#000000', shadowColor: '#ffffff' },
+		dark: { background: '#1c1a27', shadowOpacity: 0.5, shadowRadius: 24 },
 	},
 })
 ```
+
+Each recording shows iPhone on the left and Pixel on the right, in dark mode.
+
+The default shadow (`shadowOpacity: 0.16`, `shadowRadius: 16`) all but
+disappears against a dark screen:
+
+![The default shadow on iPhone and Pixel in dark mode](/nitro-ui-toasts/media/shadow-default.gif)
+
+`shadowOpacity: 0.5` lifts the card off the screen. On Android the shadow
+spreads further rather than getting much darker:
+
+![shadowOpacity 0.5 on iPhone and Pixel in dark mode](/nitro-ui-toasts/media/shadow-stronger.gif)
+
+Adding `shadowRadius: 32` diffuses it into a softer glow:
+
+![shadowOpacity 0.5 with shadowRadius 32 on iPhone and Pixel in dark mode](/nitro-ui-toasts/media/shadow-softer.gif)
 
 ## Icon fonts
 

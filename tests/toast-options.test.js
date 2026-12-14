@@ -32,7 +32,7 @@ describe('resolveToastOptions', () => {
       title: 'Saved',
       message: '',
       icon: 'check-circle',
-      tint: '#22c55e',
+      tint: '#22c55eff',
       tintDark: '',
       haptic: 'success',
       duration: 1800,
@@ -46,9 +46,9 @@ describe('resolveToastOptions', () => {
       { title: 'Saved', tint: { light: '#10af8d', dark: '#57e9c9' } },
       defaults,
       'toast-tints',
-    )).toMatchObject({ tint: '#10af8d', tintDark: '#57e9c9' })
+    )).toMatchObject({ tint: '#10af8dff', tintDark: '#57e9c9ff' })
     expect(() => resolveToastOptions(
-      { title: 'Saved', tint: { light: '#10af8d', dark: 'teal' } },
+      { title: 'Saved', tint: { light: '#10af8d', dark: 'not-a-color' } },
       defaults,
       'toast-bad-tint',
     )).toThrow('Invalid toast color')
@@ -68,7 +68,7 @@ describe('resolveToastOptions', () => {
       defaults,
       'toast-2',
     )).toMatchObject({
-      tint: '#ffffff',
+      tint: '#ffffffff',
       duration: 0,
       position: 'bottom',
     })
@@ -79,7 +79,7 @@ describe('resolveToastOptions', () => {
       .toThrow('Unknown toast preset')
     expect(() => resolveToastOptions({ title: 'Oops', duration: Number.NaN }, defaults, 'toast-4'))
       .toThrow('finite, nonnegative')
-    expect(() => resolveToastOptions({ title: 'Oops', tint: 'red' }, defaults, 'toast-5'))
+    expect(() => resolveToastOptions({ title: 'Oops', tint: 'not-a-color' }, defaults, 'toast-5'))
       .toThrow('Invalid toast color')
     expect(() => resolveToastOptions({ title: 'Oops', id: '' }, defaults, 'toast-6'))
       .toThrow('Toast ID must not be empty')

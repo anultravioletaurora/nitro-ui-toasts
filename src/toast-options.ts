@@ -1,5 +1,5 @@
 import type { NativeToastOptions } from './NativeToasts.nitro'
-import { normalizeHexColor } from './color'
+import { toNativeColor } from './color'
 import { toMilliseconds } from './duration'
 import type { ConfigureToastsOptions, ToastOptions, ToastPreset } from './types'
 
@@ -34,8 +34,8 @@ export function resolveToastOptions(
     title: options.title,
     message: options.message ?? '',
     icon: options.icon ?? preset?.icon ?? '',
-    tint: lightTint ? normalizeHexColor(lightTint) : '',
-    tintDark: darkTint ? normalizeHexColor(darkTint) : '',
+    tint: lightTint !== undefined ? toNativeColor(lightTint) : '',
+    tintDark: darkTint !== undefined ? toNativeColor(darkTint) : '',
     haptic: options.haptic ?? preset?.haptic ?? 'none',
     duration: toMilliseconds(options.duration ?? preset?.duration ?? configuration.duration),
     position: options.position ?? configuration.position,

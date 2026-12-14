@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { Text, TapGestureRecognizer, View, useColorScheme } from 'nitro-ui-renderer'
 import { toast } from 'nitro-ui-toasts'
-import './toasts'
+import { configureExampleToasts, type ShadowDemo } from './toasts'
 
 function ExampleButton({ label, action }: { label: string; action: () => void }) {
   const gestures = useMemo(() => {
@@ -31,9 +31,22 @@ export function App() {
     setTimeout(() => toast.update(id, { preset: 'success', title: 'Upload complete' }), 1800)
   }
   const showBottom = () => toast.show({ title: 'Bottom toast', position: 'bottom', duration: 5000 })
+  const showShadow = (shadow: ShadowDemo, title: string) => () => {
+    configureExampleToasts(shadow)
+    toast.show({ preset: 'info', title, message: 'Dark cards need a stronger shadow.' })
+  }
+  const showColours = () => {
+    configureExampleToasts()
+    toast.show({ preset: 'success', title: "Hex: '#22c55e'" })
+    setTimeout(() => toast.show({ preset: 'error', title: "CSS: 'rgb(240, 83, 63)'" }), 1600)
+    setTimeout(() => toast.show({ preset: 'info', title: 'Theme: themes.dark.primary' }), 3200)
+  }
 
   return (
-    <View layout={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 }}>
+    <View
+      layout={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 }}
+      style={{ background: colorScheme === 'dark' ? '#2b2838' : '#f2f1f6' }}
+    >
       <Text fontSize={28} color={colorScheme === 'dark' ? 'white' : 'black'} textAlign="center">
         Nitro UI Toasts
       </Text>
@@ -45,6 +58,13 @@ export function App() {
       <ExampleButton label="Update a persistent toast" action={showPersistent} />
       <ExampleButton label="Show bottom toast" action={showBottom} />
       <ExampleButton label="Dismiss current toast" action={() => toast.dismiss()} />
+      <ExampleButton label="Default shadow" action={showShadow('default', 'Default shadow')} />
+      <ExampleButton label="Stronger shadow" action={showShadow('stronger', 'shadowOpacity: 0.5')} />
+      <ExampleButton
+        label="Softer shadow"
+        action={showShadow('softer', 'shadowOpacity: 0.5, shadowRadius: 32')}
+      />
+      <ExampleButton label="Colour formats" action={showColours} />
     </View>
   )
 }

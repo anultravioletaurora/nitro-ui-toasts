@@ -1,6 +1,6 @@
 {
   "name": "nitro-ui-toasts",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Native, themeable toast notifications for NitroUI",
   "repository": {
     "type": "git",

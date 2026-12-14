@@ -1,5 +1,5 @@
 import { NativeToasts, type NativeToastStyle } from './NativeToasts.nitro'
-import { normalizeHexColor } from './color'
+import { toNativeColor } from './color'
 import { toMilliseconds } from './duration'
 import type { ConfigureToastsOptions, ToastStyle } from './types'
 
@@ -14,6 +14,8 @@ const defaultStyle: ToastStyle = {
   cornerRadius: 22,
   borderWidth: 0,
   shadowColor: '#000000',
+  shadowOpacity: 0.16,
+  shadowRadius: 16,
 }
 
 const state: {
@@ -43,6 +45,8 @@ function toNativeStyle(style: ToastStyle): NativeToastStyle {
   const iconSize = style.iconSize ?? 19
   const cornerRadius = style.cornerRadius ?? 22
   const borderWidth = style.borderWidth ?? 0
+  const shadowOpacity = style.shadowOpacity ?? 0.16
+  const shadowRadius = style.shadowRadius ?? 16
   if (
     !Number.isFinite(titleSize) ||
     !Number.isFinite(messageSize) ||
@@ -59,11 +63,17 @@ function toNativeStyle(style: ToastStyle): NativeToastStyle {
       'Toast font sizes must be positive and corner radius and border width must be nonnegative.',
     )
   }
+  if (!Number.isFinite(shadowOpacity) || shadowOpacity < 0 || shadowOpacity > 1) {
+    throw new RangeError('Toast shadow opacity must be between 0 and 1.')
+  }
+  if (!Number.isFinite(shadowRadius) || shadowRadius < 0) {
+    throw new RangeError('Toast shadow radius must be finite and nonnegative.')
+  }
 
   return {
-    background: normalizeHexColor(style.background),
-    title: normalizeHexColor(style.title),
-    message: normalizeHexColor(style.message),
+    background: toNativeColor(style.background),
+    title: toNativeColor(style.title),
+    message: toNativeColor(style.message),
     titleFont: style.font?.title ?? '',
     messageFont: style.font?.message ?? '',
     iconFont: style.font?.icon ?? '',
@@ -71,9 +81,11 @@ function toNativeStyle(style: ToastStyle): NativeToastStyle {
     messageSize,
     iconSize,
     cornerRadius,
-    borderColor: style.borderColor ? normalizeHexColor(style.borderColor) : '',
+    borderColor: style.borderColor ? toNativeColor(style.borderColor) : '',
     borderWidth,
-    shadowColor: normalizeHexColor(style.shadowColor ?? '#000000'),
+    shadowColor: toNativeColor(style.shadowColor ?? '#000000'),
+    shadowOpacity,
+    shadowRadius,
   }
 }
 

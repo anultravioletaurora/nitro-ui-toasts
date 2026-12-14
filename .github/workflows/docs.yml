@@ -24,6 +24,7 @@ jobs:
         with:
           path: docs
           package-manager: bun@latest
+          node-version: 24
 
   deploy:
     needs: build

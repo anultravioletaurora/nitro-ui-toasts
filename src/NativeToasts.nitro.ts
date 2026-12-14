@@ -11,8 +11,10 @@ export interface NativeToastStyle {
   message: string
   titleFont: string
   messageFont: string
+  iconFont: string
   titleSize: number
   messageSize: number
+  iconSize: number
   cornerRadius: number
 }
 
@@ -22,9 +24,11 @@ export interface NativeToastOptions {
   message: string
   icon: string
   tint: string
+  tintDark: string
   haptic: ToastHaptic
   duration: number
   position: ToastPosition
+  pressable: boolean
 }
 
 @Android({
@@ -41,4 +45,11 @@ export declare class NativeToasts extends HybridObject {
   static update(id: string, options: NativeToastOptions): void
   static dismiss(id: string): void
   static setBottomInset(inset: number): void
+  /**
+   * Makes a TrueType or OpenType font available to toast icons as {@linkcode name}.
+   * @throws If {@linkcode data} is not a valid font file.
+   */
+  static registerIconFont(name: string, data: ArrayBuffer): void
+  /** Receives the ID of the toast the user tapped, for toasts shown with an `onPress`. */
+  static setPressHandler(handler: (id: string) => void): void
 }

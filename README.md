@@ -7,7 +7,7 @@ JavaScript provides the API and forwards theme configuration.
 ## Install
 
 ```sh
-bun add nitro-ui-toasts@0.1.0
+bun add nitro-ui-toasts@0.2.0
 ```
 
 Add the module to NitroUI's native module list and prepare the app:
@@ -37,13 +37,38 @@ configureToasts({
 toast.show({ preset: 'success', title: 'Saved', message: 'Playlist updated' })
 ```
 
+Presets and per-toast options accept a single `tint`, or one per appearance with
+`tint: { light, dark }`. A toast shown with an `onPress` runs it when tapped
+instead of dismissing.
+
+## Icon fonts
+
+Register an icon font once to render glyphs, such as Material Design Icons,
+instead of plain text:
+
+```ts
+import { configureToasts, registerToastIconFont, toast } from 'nitro-ui-toasts'
+
+registerToastIconFont('MaterialDesignIcons', fontData)
+configureToasts({
+  style: {
+    light: { font: { icon: 'MaterialDesignIcons' }, iconSize: 22 },
+    dark: { font: { icon: 'MaterialDesignIcons' }, iconSize: 22 },
+  },
+  presets: {
+    success: { icon: '\u{F012C}', tint: '#22c55e', haptic: 'success' }, // mdi-check
+  },
+})
+```
+
 The initial release includes top/bottom capsule toasts, update/dismiss, themes,
 presets, swipe-to-dismiss, native haptics, and screen-reader announcements.
+Release 0.2.0 adds icon fonts, per-appearance tints, and tap callbacks.
 The iOS card uses a centered, Drop-inspired layout and springs in from the
 selected edge. Android keeps the custom native overlay and its full feature
 set. This is not a Dynamic Island or Live Activity integration. Camera cutout
-presenters, actions, promise toasts, queueing, and richer material surfaces are
-not implemented yet.
+presenters, labelled actions, promise toasts, queueing, and richer material
+surfaces are not implemented yet.
 
 ## Dorisha
 

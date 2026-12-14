@@ -10,6 +10,7 @@ const defaultStyle: ToastStyle = {
   font: {},
   titleSize: 15,
   messageSize: 13,
+  iconSize: 19,
   cornerRadius: 22,
 }
 
@@ -37,13 +38,16 @@ const state: {
 function toNativeStyle(style: ToastStyle): NativeToastStyle {
   const titleSize = style.titleSize ?? 15
   const messageSize = style.messageSize ?? 13
+  const iconSize = style.iconSize ?? 19
   const cornerRadius = style.cornerRadius ?? 22
   if (
     !Number.isFinite(titleSize) ||
     !Number.isFinite(messageSize) ||
+    !Number.isFinite(iconSize) ||
     !Number.isFinite(cornerRadius) ||
     titleSize <= 0 ||
     messageSize <= 0 ||
+    iconSize <= 0 ||
     cornerRadius < 0
   ) {
     throw new RangeError('Toast font sizes must be positive and corner radius must be nonnegative.')
@@ -55,8 +59,10 @@ function toNativeStyle(style: ToastStyle): NativeToastStyle {
     message: normalizeHexColor(style.message),
     titleFont: style.font?.title ?? '',
     messageFont: style.font?.message ?? '',
+    iconFont: style.font?.icon ?? '',
     titleSize,
     messageSize,
+    iconSize,
     cornerRadius,
   }
 }
@@ -89,6 +95,17 @@ export function setToastInsets(insets: { bottom: number }): void {
     throw new RangeError('Toast bottom inset must be finite and nonnegative.')
   }
   NativeToasts.setBottomInset(insets.bottom)
+}
+
+/**
+ * Makes a TrueType or OpenType font available to toast icons under the given name,
+ * for use as `style.font.icon`. Icon glyphs can then be passed as the `icon` of a
+ * toast or preset.
+ * @throws If the data is not a valid font file.
+ */
+export function registerToastIconFont(name: string, data: ArrayBuffer): void {
+  if (name === '') throw new RangeError('Icon font name must not be empty.')
+  NativeToasts.registerIconFont(name, data)
 }
 
 export function getToastConfiguration() {

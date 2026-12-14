@@ -29,6 +29,27 @@ toasts also update when the appearance changes. Font names are
 resolved by the native platform; font sizes respect the platform's accessibility
 text scaling.
 
+## Icon fonts
+
+Register an icon font once and name it in `font.icon` to render glyphs from it,
+such as Material Design Icons, instead of plain text. `iconSize` controls the
+glyph's point size (default 19).
+
+```ts
+import mdiFont from '@nitro-ui-vector-icons/material-design-icons/fonts/MaterialDesignIcons.ttf'
+
+registerToastIconFont('MaterialDesignIcons', mdiFont)
+configureToasts({
+	style: {
+		light: { font: { icon: 'MaterialDesignIcons' }, iconSize: 22 },
+		dark: { font: { icon: 'MaterialDesignIcons' }, iconSize: 22 },
+	},
+	presets: {
+		success: { icon: '\u{F012C}', tint: '#22c55e', haptic: 'success' }, // mdi-check
+	},
+})
+```
+
 ## Presets
 
 ```ts
@@ -42,9 +63,9 @@ configureToasts({
 })
 ```
 
-`loading` is built in: a native spinner tinted with your accent. Other supported
-icon names include `check-circle`, `alert`, `information`, and `heart`; other
-strings are displayed as text.
+`loading` is built in: a native spinner tinted with your accent. The icon names
+`check-circle`, `alert`, `information`, and `heart` map to built-in text symbols;
+other strings are displayed as text, or as glyphs of a registered icon font.
 
 Per-toast options can override the preset's `icon`, `tint`, `haptic`, `duration`,
 and `position`. Layout and typography are configured globally.

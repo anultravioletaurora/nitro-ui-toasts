@@ -49,10 +49,25 @@ toast.promise(upload(file), {
 
 One toast morphs from a spinner to a check or a cross. For anything that runs longer than about ten seconds, use a Live Activity from [nitro-ui-widgets](https://anultravioletaurora.github.io/nitro-ui-widgets/) instead.
 
-## Actions and taps
+## Taps
+
+```ts
+toast.show({
+	preset: 'error',
+	title: 'Upload failed',
+	message: error.message,
+	onPress: () => Clipboard.setString(error.message),
+})
+```
+
+A toast with an `onPress` runs it when tapped instead of dismissing, and is
+announced to screen readers as a button. Swiping still dismisses it. Pass a new
+`onPress` (or none) with `toast.update` to change or remove the behaviour.
+
+## Actions
 
 :::caution[Planned]
-Toast actions and JavaScript tap callbacks are not in the initial release.
+Labelled action buttons are not implemented yet.
 :::
 
 ```ts
@@ -60,7 +75,6 @@ toast.show({
 	preset: 'error',
 	title: 'Upload failed',
 	action: { label: 'Retry', onPress: retry },
-	onPress: openUploads,
 })
 ```
 

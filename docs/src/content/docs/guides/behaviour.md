@@ -11,8 +11,8 @@ A new toast replaces the visible one. Queueing is not implemented.
 
 ## Gestures
 
-Swiping or tapping a toast dismisses it natively. JavaScript action callbacks
-are not implemented.
+Swiping a toast dismisses it natively. Tapping dismisses it too, unless the
+toast was shown with an `onPress`, in which case the tap runs that callback.
 
 ## Haptics
 

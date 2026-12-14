@@ -33,10 +33,33 @@ describe('resolveToastOptions', () => {
       message: '',
       icon: 'check-circle',
       tint: '#22c55e',
+      tintDark: '',
       haptic: 'success',
       duration: 1800,
       position: 'top',
+      pressable: false,
     })
+  })
+
+  test('resolves per-appearance tints', () => {
+    expect(resolveToastOptions(
+      { title: 'Saved', tint: { light: '#10af8d', dark: '#57e9c9' } },
+      defaults,
+      'toast-tints',
+    )).toMatchObject({ tint: '#10af8d', tintDark: '#57e9c9' })
+    expect(() => resolveToastOptions(
+      { title: 'Saved', tint: { light: '#10af8d', dark: 'teal' } },
+      defaults,
+      'toast-bad-tint',
+    )).toThrow('Invalid toast color')
+  })
+
+  test('marks toasts with an onPress as pressable', () => {
+    expect(resolveToastOptions(
+      { title: 'Copied', onPress: () => {} },
+      defaults,
+      'toast-press',
+    )).toMatchObject({ pressable: true })
   })
 
   test('allows explicit options to override a preset and preserves persistent duration', () => {

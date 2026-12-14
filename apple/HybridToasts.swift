@@ -1,3 +1,4 @@
+internal import CoreText
 internal import Foundation
 internal import NitroModules
 internal import UIKit
@@ -31,6 +32,33 @@ final class HybridToasts: HybridNativeToastsSpec {
   static func setBottomInset(inset: Double) throws {
     try onMain { presenter.setBottomInset(max(0, inset)) }
   }
+
+  static func registerIconFont(name: String, data: ArrayBuffer) throws {
+    let fontData = data.toData(copyIfNeeded: true)
+    try onMain { try ToastIconFonts.register(name: name, data: fontData) }
+  }
+
+  static func setPressHandler(handler: any Callback<String, Void>) throws {
+    try onMain { presenter.pressHandler = handler }
+  }
+}
+
+/// Fonts registered for toast icons, keyed by the name given at registration.
+@MainActor
+private enum ToastIconFonts {
+  private static var descriptors: [String: CTFontDescriptor] = [:]
+
+  static func register(name: String, data: Data) throws {
+    guard let descriptor = CTFontManagerCreateFontDescriptorFromData(data as CFData) else {
+      throw RuntimeError("Icon font \(name) could not be decoded.")
+    }
+    descriptors[name] = descriptor
+  }
+
+  static func load(name: String, size: Double) -> UIFont? {
+    guard let descriptor = descriptors[name] else { return nil }
+    return CTFontCreateWithFontDescriptor(descriptor, size, nil) as UIFont
+  }
 }
 
 @MainActor
@@ -42,6 +70,7 @@ private final class ToastPresenter {
   private var currentID: String?
   private var dismissWork: DispatchWorkItem?
   private var bottomInset = 0.0
+  var pressHandler: (any Callback<String, Void>)?
 
   func setBottomInset(_ inset: Double) {
     bottomInset = inset
@@ -81,6 +110,7 @@ private final class ToastPresenter {
     }
     controller.setPosition(options.position, bottomInset: bottomInset)
     controller.card.onDismiss { [weak self] in self?.dismiss(id: options.id) }
+    controller.card.onPress { [weak self] id in self?.pressHandler?.callAndForget(id) }
     window.isHidden = false
     try controller.card.apply(
       light: lightStyle ?? Self.defaultStyle,
@@ -164,8 +194,10 @@ private final class ToastPresenter {
     message: "#615d72",
     titleFont: "",
     messageFont: "",
+    iconFont: "",
     titleSize: 15,
     messageSize: 13,
+    iconSize: 19,
     cornerRadius: 22
   )
 }
@@ -222,6 +254,7 @@ private final class ToastCardView: UIView {
   private let titleLabel = UILabel()
   private let messageLabel = UILabel()
   private var dismissAction: (() -> Void)?
+  private var pressAction: ((String) -> Void)?
   private var appearanceStyles: (light: NativeToastStyle, dark: NativeToastStyle)?
   var options: NativeToastOptions?
 
@@ -276,7 +309,7 @@ private final class ToastCardView: UIView {
 
     let pan = UIPanGestureRecognizer(target: self, action: #selector(handlePan(_:)))
     addGestureRecognizer(pan)
-    addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(dismiss)))
+    addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(handleTap)))
   }
 
   override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -293,7 +326,8 @@ private final class ToastCardView: UIView {
   func apply(light: NativeToastStyle, dark: NativeToastStyle, options: NativeToastOptions?) throws {
     appearanceStyles = (light, dark)
     guard let options else { return }
-    let style = traitCollection.userInterfaceStyle == .dark ? dark : light
+    let isDark = traitCollection.userInterfaceStyle == .dark
+    let style = isDark ? dark : light
     self.options = options
     backgroundColor = try UIColor(hex: style.background)
     layer.cornerRadius = style.cornerRadius
@@ -301,15 +335,17 @@ private final class ToastCardView: UIView {
     titleLabel.text = options.title
     messageLabel.text = options.message
     messageLabel.isHidden = options.message.isEmpty
-    let tint = try UIColor(hex: options.tint.isEmpty ? style.title : options.tint)
+    let tintHex = isDark && !options.tintDark.isEmpty ? options.tintDark : options.tint
+    let tint = try UIColor(hex: tintHex.isEmpty ? style.title : tintHex)
     iconLabel.textColor = tint
     titleLabel.textColor = try UIColor(hex: style.title)
     messageLabel.textColor = try UIColor(hex: style.message)
     titleLabel.font = scaledFont(name: style.titleFont, size: style.titleSize, weight: .semibold)
     messageLabel.font = scaledFont(name: style.messageFont, size: style.messageSize, weight: .regular)
+    iconLabel.font = iconFont(name: style.iconFont, size: style.iconSize)
     accessibilityLabel = options.message.isEmpty ? options.title : "\(options.title). \(options.message)"
     isAccessibilityElement = true
-    accessibilityTraits = .staticText
+    accessibilityTraits = options.pressable ? .button : .staticText
 
     if options.icon == "loading" {
       iconLabel.isHidden = true
@@ -346,8 +382,12 @@ private final class ToastCardView: UIView {
     }, completion: { _ in completion() })
   }
 
-  @objc private func dismiss() {
-    dismissAction?()
+  @objc private func handleTap() {
+    if let options, options.pressable {
+      pressAction?(options.id)
+    } else {
+      dismissAction?()
+    }
   }
 
   @objc private func handlePan(_ recognizer: UIPanGestureRecognizer) {
@@ -367,9 +407,20 @@ private final class ToastCardView: UIView {
     dismissAction = action
   }
 
+  func onPress(_ action: @escaping (String) -> Void) {
+    pressAction = action
+  }
+
   private func scaledFont(name: String, size: Double, weight: UIFont.Weight) -> UIFont {
     let font = (name.isEmpty ? nil : UIFont(name: name, size: size)) ?? .systemFont(ofSize: size, weight: weight)
     return UIFontMetrics(forTextStyle: .body).scaledFont(for: font)
+  }
+
+  private func iconFont(name: String, size: Double) -> UIFont {
+    if name.isEmpty { return .systemFont(ofSize: size, weight: .semibold) }
+    return ToastIconFonts.load(name: name, size: size)
+      ?? UIFont(name: name, size: size)
+      ?? .systemFont(ofSize: size, weight: .semibold)
   }
 
   private func symbol(for icon: String) -> String {

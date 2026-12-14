@@ -24,7 +24,10 @@ export interface DorishaToastsOptions<Theme, Mode extends string, Font extends s
     mode: Mode,
     font: Font | undefined,
   ) => Partial<ToastStyle>
-  presets?: ConfigureToastsOptions['presets']
+  /** Presets, or a function deriving them from the resolved light and dark themes. */
+  presets?:
+    | ConfigureToastsOptions['presets']
+    | ((themes: { light: Theme; dark: Theme }) => ConfigureToastsOptions['presets'])
   position?: ConfigureToastsOptions['position']
   duration?: ConfigureToastsOptions['duration']
 }
@@ -44,13 +47,18 @@ export function dorishaToasts<
       if (settings.appearance !== 'system') return settings.appearance
       return dorisha.modes.find((mode) => mode === scheme) ?? dorisha.modes[0]
     }
-    const styleFor = (scheme: 'light' | 'dark') => {
+    const resolveTheme = (scheme: 'light' | 'dark'): Theme => {
       const mode = resolveMode(scheme)
       if (!mode) throw new Error('Dorisha must define at least one display mode.')
       const themeName = dorisha.themeName(settings.palette, mode)
       const theme = dorisha.themes[themeName]
       if (!theme) throw new Error(`Dorisha theme "${themeName}" is not available.`)
-      return options.style(theme, mode, settings.font)
+      return theme
+    }
+    const styleFor = (scheme: 'light' | 'dark') => {
+      const mode = resolveMode(scheme)
+      if (!mode) throw new Error('Dorisha must define at least one display mode.')
+      return options.style(resolveTheme(scheme), mode, settings.font)
     }
 
     configureToasts({
@@ -58,7 +66,9 @@ export function dorishaToasts<
         light: styleFor('light'),
         dark: styleFor('dark'),
       },
-      presets: options.presets,
+      presets: typeof options.presets === 'function'
+        ? options.presets({ light: resolveTheme('light'), dark: resolveTheme('dark') })
+        : options.presets,
       position: options.position,
       duration: options.duration,
     })

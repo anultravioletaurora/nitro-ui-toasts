@@ -27,14 +27,18 @@ export function resolveToastOptions(
   }
 
   const tint = options.tint ?? preset?.tint
+  const lightTint = typeof tint === 'object' ? tint.light : tint
+  const darkTint = typeof tint === 'object' ? tint.dark : undefined
   return {
     id: options.id ?? fallbackId,
     title: options.title,
     message: options.message ?? '',
     icon: options.icon ?? preset?.icon ?? '',
-    tint: tint ? normalizeHexColor(tint) : '',
+    tint: lightTint ? normalizeHexColor(lightTint) : '',
+    tintDark: darkTint ? normalizeHexColor(darkTint) : '',
     haptic: options.haptic ?? preset?.haptic ?? 'none',
     duration: toMilliseconds(options.duration ?? preset?.duration ?? configuration.duration),
     position: options.position ?? configuration.position,
+    pressable: options.onPress !== undefined,
   }
 }

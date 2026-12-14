@@ -1,4 +1,4 @@
-export { configureToasts, setToastInsets } from './toasts'
+export { configureToasts, setToastInsets, registerToastIconFont } from './toasts'
 export { toast } from './toast'
 export { dorishaToasts } from './dorisha'
 export type {
@@ -7,5 +7,6 @@ export type {
   ToastPreset,
   ToastStyle,
   ToastDuration,
+  ToastTint,
 } from './types'
 export type { DorishaToastsOptions } from './dorisha'

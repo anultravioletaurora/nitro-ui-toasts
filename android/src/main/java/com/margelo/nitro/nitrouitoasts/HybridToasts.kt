@@ -14,7 +14,11 @@ import android.view.accessibility.AccessibilityManager
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
+import com.margelo.nitro.core.ArrayBuffer
+import com.margelo.nitro.core.Callback
+import com.margelo.nitro.core.callAndForget
 import com.margelo.nitro.renderer.AndroidHost
+import java.io.File
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.FutureTask
 
@@ -55,7 +59,32 @@ class HybridToasts : HybridNativeToastsSpec() {
     override fun setBottomInset(inset: Double) {
       onMain { presenter.setBottomInset(inset.coerceAtLeast(0.0)) }
     }
+
+    override fun registerIconFont(name: String, data: ArrayBuffer) {
+      val buffer = data.getBuffer(false)
+      onMain { ToastIconFonts.register(name, buffer) }
+    }
+
+    override fun setPressHandler(handler: Callback<(id: String) -> Unit>) {
+      onMain { presenter.pressHandler = handler }
+    }
   }
+}
+
+/** Fonts registered for toast icons, keyed by the name given at registration. */
+private object ToastIconFonts {
+  private val registered = mutableMapOf<String, Typeface>()
+
+  fun register(name: String, data: java.nio.ByteBuffer) {
+    // Typeface reads fonts from files, not from memory.
+    val directory = File(AndroidHost.context.cacheDir, "toast-icon-fonts")
+    directory.mkdirs()
+    val file = File(directory, name)
+    file.outputStream().channel.use { channel -> channel.write(data.duplicate()) }
+    registered[name] = Typeface.createFromFile(file)
+  }
+
+  fun load(name: String): Typeface? = registered[name]
 }
 
 private class ToastPresenter {
@@ -68,6 +97,7 @@ private class ToastPresenter {
   private var bottomInset = 0.0
   private var windowManager: WindowManager? = null
   private var params: WindowManager.LayoutParams? = null
+  var pressHandler: Callback<(id: String) -> Unit>? = null
 
   private fun currentStyle(): NativeToastStyle {
     val context = AndroidHost.context
@@ -75,7 +105,7 @@ private class ToastPresenter {
     return (if (night) darkStyle else lightStyle)
       ?: lightStyle
       ?: darkStyle
-      ?: NativeToastStyle("#ffffff", "#16151d", "#615d72", "", "", 15.0, 13.0, 22.0)
+      ?: NativeToastStyle("#ffffff", "#16151d", "#615d72", "", "", "", 15.0, 13.0, 19.0, 22.0)
   }
 
   fun configure(light: NativeToastStyle, dark: NativeToastStyle) {
@@ -111,7 +141,10 @@ private class ToastPresenter {
       activeView = card
       activeId = options.id
       card.setOnTouchListener { _, event -> handleSwipe(event, card) }
-      card.setOnClickListener { dismiss(activeId) }
+      card.setOnClickListener {
+        val current = card.options
+        if (current?.pressable == true) pressHandler?.callAndForget(current.id) else dismiss(activeId)
+      }
     }
 
     activeId = options.id
@@ -269,8 +302,16 @@ private class ToastCardView(context: android.content.Context) : LinearLayout(con
     message.setTextColor(parseColor(style.message))
     message.textSize = style.messageSize.toFloat()
     message.typeface = if (style.messageFont.isEmpty()) Typeface.DEFAULT else Typeface.create(style.messageFont, Typeface.NORMAL)
-    val tint = parseColor(options.tint.ifEmpty { style.title })
+    val night = resources.configuration.uiMode and 0x30 == 0x20
+    val tintHex = if (night && options.tintDark.isNotEmpty()) options.tintDark else options.tint
+    val tint = parseColor(tintHex.ifEmpty { style.title })
     icon.setTextColor(tint)
+    icon.textSize = style.iconSize.toFloat()
+    icon.typeface = if (style.iconFont.isEmpty()) {
+      Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+    } else {
+      ToastIconFonts.load(style.iconFont) ?: Typeface.create(style.iconFont, Typeface.NORMAL)
+    }
     if (options.icon == "loading") {
       icon.visibility = GONE
       spinner.visibility = VISIBLE

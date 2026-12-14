@@ -28,6 +28,7 @@ export interface NativeToastStyle {
   glass: boolean
   /** Undefined for untinted glass. */
   glassTint?: NativeColor
+  snackbar: boolean
 }
 
 export interface NativeToastOptions {

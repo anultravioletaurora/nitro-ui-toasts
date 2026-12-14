@@ -65,7 +65,8 @@ The initial release includes top/bottom capsule toasts, update/dismiss, themes,
 presets, swipe-to-dismiss, native haptics, and screen-reader announcements.
 Release 0.2.0 adds icon fonts, per-appearance tints, and tap callbacks.
 Release 0.3.0 adds card borders and shadow colours.
-Release 0.4.0 adds Liquid Glass cards on iOS 26, shadow opacity and radius, and takes any NitroUI colour value for colours and tints.
+Release 0.4.0 adds shadow opacity and radius, and takes any NitroUI colour value for colours and tints.
+Release 0.5.0 adds Liquid Glass cards on iOS 26 and Material 3 snackbars on Android.
 The iOS card uses a centered, Drop-inspired layout and springs in from the
 selected edge. Android keeps the custom native overlay and its full feature
 set. This is not a Dynamic Island or Live Activity integration. Camera cutout

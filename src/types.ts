@@ -69,6 +69,14 @@ export interface ToastStyle {
   glass?: boolean
   /** Tints the glass. Has no effect unless `glass` is true. Defaults to untinted glass. */
   glassTint?: ColorValue
+  /**
+   * Draws toasts as Material 3 snackbars on Android: at the bottom of the screen whatever
+   * their `position`, with 4dp corners, 14sp text and no icon. Following Material 3, the
+   * colours invert the style: `title` fills the snackbar and `background` colours its text.
+   * The corner radius, border and shadow options don't apply. iOS ignores it. Defaults to
+   * false.
+   */
+  snackbar?: boolean
 }
 
 /** Defaults a toast picks up by naming the preset in `ToastOptions.preset`. */

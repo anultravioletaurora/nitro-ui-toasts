@@ -205,7 +205,8 @@ private final class ToastPresenter {
     shadowOpacity: 0.16,
     shadowRadius: 16,
     glass: false,
-    glassTint: nil
+    glassTint: nil,
+    snackbar: false
   )
 }
 

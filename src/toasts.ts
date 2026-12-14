@@ -17,6 +17,7 @@ const defaultStyle: ToastStyle = {
   shadowOpacity: 0.16,
   shadowRadius: 16,
   glass: false,
+  snackbar: false,
 }
 
 const state: {
@@ -88,6 +89,7 @@ function toNativeStyle(style: ToastStyle): NativeToastStyle {
     shadowOpacity,
     shadowRadius,
     glass: style.glass ?? false,
+    snackbar: style.snackbar ?? false,
     glassTint: style.glassTint !== undefined ? toNativeColor(style.glassTint) : undefined,
   }
 }

@@ -114,6 +114,31 @@ configureToasts({
 
 ![A Liquid Glass toast on iPhone, with the solid card on Pixel](/nitro-ui-toasts/media/glass.gif)
 
+## Material 3 snackbars
+
+On Android, `snackbar: true` draws toasts as Material 3 snackbars: at the
+bottom of the screen whatever their `position`, 4dp corners, 14sp text, no
+icon, and swiped away sideways. Following Material 3, the colours invert your
+style: `title` fills the snackbar and `background` colours its text. The corner
+radius, border and shadow options don't apply. iOS ignores it, so pair it with
+`glass` for each platform's own look:
+
+```ts
+dorishaToasts(dorisha, {
+	style: (theme) => ({
+		background: theme.background,
+		title: theme.foreground,
+		message: theme['muted-foreground'],
+		glass: true,
+		snackbar: true,
+	}),
+})
+```
+
+`setToastInsets` lifts snackbars above a tab bar or mini player too.
+
+![Liquid Glass at the top of an iPhone and a Material 3 snackbar at the bottom of a Pixel](/nitro-ui-toasts/media/native.gif)
+
 ## Icon fonts
 
 Register an icon font once and name it in `font.icon` to render glyphs from it,

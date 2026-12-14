@@ -67,6 +67,10 @@ export function App() {
       />
       <ExampleButton label="Colour formats" action={showColours} />
       <ExampleButton label="Glass" action={showShadow('glass', 'glass: true', 'Liquid Glass on iOS 26 and later.')} />
+      <ExampleButton
+        label="Platform native"
+        action={showShadow('native', 'Saved to your library', 'Liquid Glass on iOS, a snackbar on Android.')}
+      />
     </View>
   )
 }

@@ -24,6 +24,12 @@ import java.util.concurrent.FutureTask
 
 private const val DEFAULT_SHADOW_OPACITY = 0.16
 private const val DEFAULT_SHADOW_RADIUS = 16.0
+private const val SNACKBAR_MARGIN = 8.0
+private const val SNACKBAR_MAX_WIDTH = 600.0
+private const val SNACKBAR_CORNER_RADIUS = 4f
+private const val SNACKBAR_ELEVATION = 6f
+private const val SNACKBAR_MIN_HEIGHT = 48f
+private const val SNACKBAR_TEXT_SIZE = 14f
 
 class HybridToasts : HybridNativeToastsSpec() {
   companion object : HybridNativeToastsSpec.Companion {
@@ -108,7 +114,7 @@ private class ToastPresenter {
     return (if (night) darkStyle else lightStyle)
       ?: lightStyle
       ?: darkStyle
-      ?: NativeToastStyle(0xffffffffL.toDouble(), 0x16151dffL.toDouble(), 0x615d72ffL.toDouble(), "", "", "", 15.0, 13.0, 19.0, 22.0, null, 0.0, 0x000000ffL.toDouble(), DEFAULT_SHADOW_OPACITY, DEFAULT_SHADOW_RADIUS, false, null)
+      ?: NativeToastStyle(0xffffffffL.toDouble(), 0x16151dffL.toDouble(), 0x615d72ffL.toDouble(), "", "", "", 15.0, 13.0, 19.0, 22.0, null, 0.0, 0x000000ffL.toDouble(), DEFAULT_SHADOW_OPACITY, DEFAULT_SHADOW_RADIUS, false, null, false)
   }
 
   fun configure(light: NativeToastStyle, dark: NativeToastStyle) {
@@ -199,15 +205,23 @@ private class ToastPresenter {
     if (animate) view.animateOut(view.options?.position ?: ToastPosition.TOP, remove) else remove()
   }
 
-  private fun position(view: ToastCardView, position: ToastPosition) {
+  private fun position(view: ToastCardView, requested: ToastPosition) {
     val layout = params ?: return
-    val decorInsets = AndroidHost.activity.window.decorView.rootWindowInsets
+    val decor = AndroidHost.activity.window.decorView
+    val decorInsets = decor.rootWindowInsets
     val systemInset = if (decorInsets == null) 0 else decorInsets.systemWindowInsetTop
+    val position = if (view.isSnackbar) ToastPosition.BOTTOM else requested
+    val margin = if (view.isSnackbar) SNACKBAR_MARGIN else 12.0
     layout.gravity = when (position) {
       ToastPosition.TOP -> Gravity.TOP or Gravity.CENTER_HORIZONTAL
       ToastPosition.BOTTOM -> Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
     }
-    layout.y = if (position == ToastPosition.TOP) dp(12) + systemInset else dp(12.0 + bottomInset) + decorInsets?.systemWindowInsetBottom.orZero()
+    layout.width = if (view.isSnackbar) {
+      (decor.width - dp(SNACKBAR_MARGIN * 2)).coerceIn(0, dp(SNACKBAR_MAX_WIDTH))
+    } else {
+      WindowManager.LayoutParams.WRAP_CONTENT
+    }
+    layout.y = if (position == ToastPosition.TOP) dp(margin) + systemInset else dp(margin + bottomInset) + decorInsets?.systemWindowInsetBottom.orZero()
     windowManager?.updateViewLayout(view, layout)
   }
 
@@ -235,7 +249,8 @@ private class ToastPresenter {
     timer = null
   }
 
-  private fun handleSwipe(event: MotionEvent, view: View): Boolean {
+  private fun handleSwipe(event: MotionEvent, view: ToastCardView): Boolean {
+    if (view.isSnackbar) return handleSnackbarSwipe(event, view)
     when (event.actionMasked) {
       MotionEvent.ACTION_DOWN -> view.tag = event.rawY
       MotionEvent.ACTION_MOVE -> {
@@ -244,6 +259,27 @@ private class ToastPresenter {
       }
       MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
         if (kotlin.math.abs(view.translationY) > dp(40)) dismiss(activeId) else view.animate().translationY(0f).setDuration(150).start()
+        view.tag = null
+      }
+    }
+    return false
+  }
+
+  /** Material snackbars are swiped away sideways. */
+  private fun handleSnackbarSwipe(event: MotionEvent, view: View): Boolean {
+    when (event.actionMasked) {
+      MotionEvent.ACTION_DOWN -> view.tag = event.rawX
+      MotionEvent.ACTION_MOVE -> {
+        val start = view.tag as? Float ?: event.rawX
+        view.translationX = event.rawX - start
+        view.alpha = 1f - (kotlin.math.abs(view.translationX) / view.width).coerceIn(0f, 1f)
+      }
+      MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+        if (kotlin.math.abs(view.translationX) > view.width / 3f) {
+          dismiss(activeId)
+        } else {
+          view.animate().translationX(0f).alpha(1f).setDuration(150).start()
+        }
         view.tag = null
       }
     }
@@ -262,6 +298,8 @@ private class ToastCardView(context: android.content.Context) : LinearLayout(con
   private val title = TextView(context)
   private val message = TextView(context)
   var options: NativeToastOptions? = null
+    private set
+  var isSnackbar = false
     private set
 
   init {
@@ -293,6 +331,15 @@ private class ToastCardView(context: android.content.Context) : LinearLayout(con
   fun apply(style: NativeToastStyle, options: NativeToastOptions?) {
     if (options == null) return
     this.options = options
+    isSnackbar = style.snackbar
+    if (style.snackbar) {
+      applySnackbar(style, options)
+      return
+    }
+    minimumHeight = 0
+    val padding = (16 * resources.displayMetrics.density).toInt()
+    val vertical = (12 * resources.displayMetrics.density).toInt()
+    setPadding(padding, vertical, padding, vertical)
     background = GradientDrawable().apply {
       setColor(parseColor(style.background))
       cornerRadius = style.cornerRadius.toFloat() * resources.displayMetrics.density
@@ -341,13 +388,60 @@ private class ToastCardView(context: android.content.Context) : LinearLayout(con
     contentDescription = options.message.takeIf(String::isNotEmpty)?.let { "${options.title}. $it" } ?: options.title
   }
 
+  /**
+   * Lays the toast out as a Material 3 snackbar: the style's colours inverted, 4dp corners,
+   * level 3 elevation, 14sp text and no icon.
+   */
+  private fun applySnackbar(style: NativeToastStyle, options: NativeToastOptions) {
+    val density = resources.displayMetrics.density
+    val container = parseColor(style.title)
+    val text = parseColor(style.background)
+    background = GradientDrawable().apply {
+      setColor(container)
+      cornerRadius = SNACKBAR_CORNER_RADIUS * density
+    }
+    elevation = SNACKBAR_ELEVATION * density
+    if (android.os.Build.VERSION.SDK_INT >= 28) {
+      outlineSpotShadowColor = Color.BLACK
+      outlineAmbientShadowColor = Color.BLACK
+    }
+    minimumHeight = (SNACKBAR_MIN_HEIGHT * density).toInt()
+    setPadding((16 * density).toInt(), (14 * density).toInt(), (16 * density).toInt(), (14 * density).toInt())
+    icon.visibility = GONE
+    spinner.visibility = GONE
+    title.text = options.title
+    title.setTextColor(text)
+    title.textSize = SNACKBAR_TEXT_SIZE
+    title.typeface = if (style.titleFont.isEmpty()) Typeface.DEFAULT else Typeface.create(style.titleFont, Typeface.NORMAL)
+    message.text = options.message
+    message.visibility = if (options.message.isEmpty()) GONE else VISIBLE
+    message.setTextColor(text)
+    message.textSize = SNACKBAR_TEXT_SIZE
+    message.typeface = if (style.messageFont.isEmpty()) Typeface.DEFAULT else Typeface.create(style.messageFont, Typeface.NORMAL)
+    contentDescription = options.message.takeIf(String::isNotEmpty)?.let { "${options.title}. $it" } ?: options.title
+  }
+
   fun animateIn(position: ToastPosition) {
+    if (isSnackbar) {
+      translationX = 0f
+      translationY = 0f
+      alpha = 0f
+      scaleX = 0.8f
+      scaleY = 0.8f
+      animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(150)
+        .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+      return
+    }
     translationY = if (position == ToastPosition.TOP) -height.toFloat() else height.toFloat()
     alpha = 0f
     animate().translationY(0f).alpha(1f).setDuration(250).start()
   }
 
   fun animateOut(position: ToastPosition, completion: () -> Unit) {
+    if (isSnackbar) {
+      animate().alpha(0f).setDuration(75).withEndAction(completion).start()
+      return
+    }
     animate().translationY(if (position == ToastPosition.TOP) -height.toFloat() else height.toFloat())
       .alpha(0f).setDuration(180).withEndAction(completion).start()
   }

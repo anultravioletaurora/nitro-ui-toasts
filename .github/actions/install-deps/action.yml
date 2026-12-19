@@ -1,0 +1,25 @@
+name: Install dependencies
+description: Sets up bun, generates the Nitro bindings and installs dependencies
+
+inputs:
+  scripts:
+    description: "Run install scripts, such as the example's postinstall that prepares its native projects"
+    required: false
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - uses: oven-sh/setup-bun@v2
+      with:
+        bun-version: ${{ env.BUN_VERSION }}
+    # nitrogen/generated is gitignored, and nitrogen itself is a dev dependency, so install once to get it
+    - shell: bash
+      run: bun install --frozen-lockfile --ignore-scripts
+    - name: Generate Nitro bindings
+      shell: bash
+      run: bunx nitrogen
+    # The example depends on the library through file:.., which bun copies at install time. Installing again
+    # copies it with the generated bindings.
+    - shell: bash
+      run: bun install --frozen-lockfile ${{ inputs.scripts != 'true' && '--ignore-scripts' || '' }}

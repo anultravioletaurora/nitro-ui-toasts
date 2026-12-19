@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
-import { resolveToastOptions } from '../src/toast-options'
+import { resolveToastOptions, type ToastOptionDefaults } from '../src/toast-options'
 
-const defaults = {
+const defaults: ToastOptionDefaults = {
   presets: {
     success: { icon: 'check-circle', tint: '#22c55e', duration: 1800, haptic: 'success' },
   },

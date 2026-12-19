@@ -10,6 +10,8 @@
     "start": "nitro-ui start",
     "ios": "nitro-ui ios",
     "android": "nitro-ui android",
+    "test:ios": "nitro-ui test --platform ios",
+    "test:android": "nitro-ui test --platform android",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -21,11 +23,12 @@
     "nitro-ui-cli": "0.6.1",
     "react": "19.3.0",
     "nitro-ui-toasts": "file:..",
-    "dorisha": "0.2.1",
+    "dorisha": "0.4.1",
     "unistyles": "0.1.0"
   },
   "devDependencies": {
     "@types/react": "19.3.0",
+    "nitro-ui-harness": "0.6.1",
     "typescript": "7.0.2"
   }
 }

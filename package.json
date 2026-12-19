@@ -42,7 +42,7 @@
     "prepack": "npm run specs",
     "specs": "nitrogen && tsc --noEmit",
     "typecheck": "tsc --noEmit",
-    "test": "bun test"
+    "test": "bun scripts/run-tests.ts"
   },
   "peerDependenciesMeta": {
     "dorisha": {
@@ -55,6 +55,7 @@
     "nitro-ui-renderer": ">=0.6.1"
   },
   "devDependencies": {
+    "@types/bun": "^1.4.5",
     "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
     "nitrogen": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
     "typescript": "^6.0.3"

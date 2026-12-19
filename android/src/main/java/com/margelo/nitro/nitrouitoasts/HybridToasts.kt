@@ -90,7 +90,13 @@ private object ToastIconFonts {
     directory.mkdirs()
     val file = File(directory, name)
     file.outputStream().channel.use { channel -> channel.write(data.duplicate()) }
-    registered[name] = Typeface.createFromFile(file)
+    // Typeface.createFromFile falls back to the default typeface for bytes it can't read; the builder returns null.
+    val typeface = Typeface.Builder(file).build()
+    if (typeface == null) {
+      file.delete()
+      throw IllegalArgumentException("Icon font $name could not be decoded.")
+    }
+    registered[name] = typeface
   }
 
   fun load(name: String): Typeface? = registered[name]

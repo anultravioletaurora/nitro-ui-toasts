@@ -93,3 +93,24 @@ const unsubscribe = dorishaToasts(dorisha, {
 
 Call the returned unsubscribe function if the adapter should stop following
 Dorisha settings.
+
+## Testing
+
+Unit tests cover the JavaScript layer against a stand-in for the native module.
+Each file runs in its own process:
+
+```sh
+bun run test
+```
+
+Harness tests run inside the example app on a simulator or emulator, against the
+real native presenters. They live in `example/src/__tests__/*.harness.ts(x)`:
+
+```sh
+cd example
+bun run test:ios
+bun run test:android
+```
+
+CI runs every unit and harness test file as its own job, so each shows up as a
+separate check on a pull request.

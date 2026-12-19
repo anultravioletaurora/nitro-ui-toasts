@@ -96,6 +96,11 @@ jobs:
       - uses: ./.github/actions/install-deps
         with:
           scripts: true
+      # The example signs Debug builds with android/app/debug.keystore, which *.keystore keeps out of the repository
+      - name: Create a debug keystore
+        run: |
+          keytool -genkeypair -keystore example/android/app/debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
       # x86_64 only: the emulators in the harness jobs are x86_64, and one ABI builds much faster
       - name: Build the Debug APK
         working-directory: example

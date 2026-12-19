@@ -1,0 +1,249 @@
+name: Tests
+
+# Every test file runs as its own job, so each one shows up as a separate check on a pull request:
+#   Unit / <file>           bun test, one job per tests/*.test.ts
+#   iOS / <file>            harness tests in the example app on a simulator, one job per *.harness.ts(x)
+#   Android / <file>        the same on an emulator
+# The example app is built once per platform and shared with that platform's harness jobs.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '**/*.md']
+  pull_request:
+    paths-ignore: ['docs/**', '**/*.md']
+  workflow_dispatch:
+    inputs:
+      test_pattern:
+        description: 'Harness test name pattern (-t), empty for all'
+        required: false
+        default: ''
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  BUN_VERSION: 1.4.2
+
+jobs:
+  discover:
+    name: Discover tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      unit: ${{ steps.list.outputs.unit }}
+      ios: ${{ steps.list.outputs.ios }}
+      android: ${{ steps.list.outputs.android }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - id: list
+        run: bun scripts/list-tests.ts
+
+  typecheck:
+    name: Typecheck / ${{ matrix.project.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - { name: library, directory: . }
+          - { name: example, directory: example }
+    steps:
+      - uses: actions/checkout@v7
+      # The example's postinstall prepares native projects; type checks don't need them
+      - uses: ./.github/actions/install-deps
+      - run: bun run typecheck
+        working-directory: ${{ matrix.project.directory }}
+
+  unit:
+    name: Unit / ${{ matrix.test.name }}
+    needs: discover
+    if: needs.discover.outputs.unit != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        test: ${{ fromJSON(needs.discover.outputs.unit) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/install-deps
+      - run: bun test ./${{ matrix.test.file }}
+
+  build-android:
+    name: Build / Android
+    needs: discover
+    if: needs.discover.outputs.android != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - name: Android SDK packages NitroUI builds with
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "ndk;29.0.14206865" "cmake;3.22.1" > /dev/null
+      - uses: ./.github/actions/install-deps
+        with:
+          scripts: true
+      # x86_64 only: the emulators in the harness jobs are x86_64, and one ABI builds much faster
+      - name: Build the Debug APK
+        working-directory: example
+        run: bunx nitro-ui android --build-only --abi x86_64
+      # `nitro-ui test --skip-build` finds the APK through this metadata, which holds its absolute path.
+      # Every job checks out to the same path, so the path still holds in the harness jobs.
+      - name: Pack the build
+        run: |
+          apk=$(jq -r '.elements[0].outputFile' example/.nitro/android/apks/debug.json)
+          tar -cf android-build.tar example/.nitro/android/apks "${apk#"$PWD/"}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android-build
+          path: android-build.tar
+          retention-days: 1
+
+  harness-android:
+    name: Android / ${{ matrix.test.name }}
+    needs: [discover, build-android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        test: ${{ fromJSON(needs.discover.outputs.android) }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: ./.github/actions/install-deps
+        with:
+          scripts: true
+      - uses: actions/download-artifact@v7
+        with:
+          name: android-build
+      - run: tar -xf android-build.tar
+      - name: Harness tests
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          TEST_FILE: ${{ matrix.test.pattern }}
+          TEST_PATTERN: ${{ inputs.test_pattern }}
+          LOG: harness-android-${{ matrix.test.name }}.log
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          working-directory: example
+          script: bash -c 'args=(--platform android --device emulator-5554 --skip-build --launch-timeout 300000); [[ -n "$TEST_PATTERN" ]] && args+=(-t "$TEST_PATTERN"); bunx nitro-ui test "${args[@]}" "$TEST_FILE" 2>&1 | tee "../$LOG"; exit ${PIPESTATUS[0]}'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: harness-android-${{ matrix.test.name }}
+          path: harness-android-${{ matrix.test.name }}.log
+          retention-days: 14
+
+  build-ios:
+    name: Build / iOS
+    needs: discover
+    if: needs.discover.outputs.ios != '[]'
+    runs-on: macos-26
+    timeout-minutes: 45
+    outputs:
+      available: ${{ steps.xcode.outputs.available }}
+    steps:
+      - uses: actions/checkout@v7
+      # NitroUI needs Xcode 27. Until GitHub's image has it, iOS is skipped with a warning instead of failing every
+      # pull request, and starts running by itself once it's there.
+      - name: Select Xcode 27
+        id: xcode
+        run: |
+          xcode=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
+          if [[ -z "$xcode" ]]; then
+            echo "::warning::iOS harness skipped: NitroUI needs Xcode 27, and this runner image has $(ls -d /Applications/Xcode*.app | xargs -n1 basename | tr '\n' ' ')"
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+          echo "available=true" >> "$GITHUB_OUTPUT"
+      - if: steps.xcode.outputs.available == 'true'
+        uses: ./.github/actions/install-deps
+        with:
+          scripts: true
+      - name: Build the Debug app
+        if: steps.xcode.outputs.available == 'true'
+        working-directory: example
+        run: bunx nitro-ui ios --build-only
+      - name: Pack the build
+        if: steps.xcode.outputs.available == 'true'
+        run: tar -cf ios-build.tar example/.nitro/build/Build/Products/Debug-iphonesimulator
+      - uses: actions/upload-artifact@v7
+        if: steps.xcode.outputs.available == 'true'
+        with:
+          name: ios-build
+          path: ios-build.tar
+          retention-days: 1
+
+  harness-ios:
+    name: iOS / ${{ matrix.test.name }}
+    needs: [discover, build-ios]
+    if: needs.build-ios.outputs.available == 'true'
+    runs-on: macos-26
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        test: ${{ fromJSON(needs.discover.outputs.ios) }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Select Xcode 27
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_27*.app | sort -V | tail -1)"
+      # postinstall prepares the Xcode project, which `nitro-ui test` reads the built app's location from
+      - uses: ./.github/actions/install-deps
+        with:
+          scripts: true
+      - uses: actions/download-artifact@v7
+        with:
+          name: ios-build
+      - run: tar -xf ios-build.tar
+      - name: Create and boot a simulator
+        id: sim
+        run: |
+          runtime=$(xcrun simctl list runtimes available | awk '/^iOS/ {id=$NF} END {print id}')
+          device=$(xcrun simctl list devicetypes | awk -F'[()]' '/iPhone [0-9]+ Pro \(/ {id=$2} END {print id}')
+          udid=$(xcrun simctl create "Toasts Harness $GITHUB_RUN_ID" "$device" "$runtime")
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+      - name: Harness tests
+        working-directory: example
+        env:
+          TEST_FILE: ${{ matrix.test.pattern }}
+          TEST_PATTERN: ${{ inputs.test_pattern }}
+          LOG: harness-ios-${{ matrix.test.name }}.log
+        run: |
+          args=(--platform ios --device ${{ steps.sim.outputs.udid }} --skip-build --launch-timeout 300000)
+          [[ -n "$TEST_PATTERN" ]] && args+=(-t "$TEST_PATTERN")
+          bunx nitro-ui test "${args[@]}" "$TEST_FILE" 2>&1 | tee "../$LOG"
+          exit ${PIPESTATUS[0]}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: harness-ios-${{ matrix.test.name }}
+          path: harness-ios-${{ matrix.test.name }}.log
+          retention-days: 14

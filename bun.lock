@@ -21,7 +21,7 @@
     "example": {
       "name": "example",
       "dependencies": {
-        "dorisha": "0.2.1",
+        "dorisha": "0.3.0",
         "nitro-links": "0.6.1",
         "nitro-ui-cli": "0.6.1",
         "nitro-ui-core": "0.6.1",
@@ -219,7 +219,7 @@
 
     "devlop": ["devlop@1.1.0", "", { "dependencies": { "dequal": "^2.0.0" } }, "sha512-RWmIqhcFf1lRYBvNmr7qTNuyCt/7/ns2jbpp1+PalgE/rDQcBT0fioSMUpJ93irlUhC5hrg4cYqe6U+0ImW0rA=="],
 
-    "dorisha": ["dorisha@0.2.1", "", { "dependencies": { "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8" }, "peerDependencies": { "nitro-ui-core": ">=0.6.1", "nitro-ui-glass": ">=0.6.1", "nitro-ui-renderer": ">=0.6.1", "react": ">=19", "unistyles": ">=0.1.0" } }, "sha512-idWAl2D7LhwuzyZZ15H3X130amJJXH7Vo6S5aubsZ5cJ82xNTPnu391rvE41WYIogqcmUU4wyP2jvB5JrM7gTA=="],
+    "dorisha": ["dorisha@0.3.0", "", { "dependencies": { "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8" }, "peerDependencies": { "nitro-ui-core": ">=0.6.1", "nitro-ui-glass": ">=0.6.1", "nitro-ui-renderer": ">=0.6.1", "react": ">=19", "unistyles": ">=0.1.0" } }, "sha512-1k3zXhNFaQ/GQ7ThS7yKqZSYIdypGjH2HcJf7uFfoKNBypUu8NYbHTkhvIniHTy6sq22zJhfUy2qHDVghDFheg=="],
 
     "emoji-regex": ["emoji-regex@10.6.0", "", {}, "sha512-toUI84YS5YmxW219erniWD0CIVOo46xGKColeNQRgOzDorgBi1v4D71/OFzgD9GO2UGKIv1C3Sp8DAn0+j5w7A=="],
 

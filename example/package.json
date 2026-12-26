@@ -15,12 +15,12 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "nitro-ui-core": "0.6.1",
-    "nitro-ui-renderer": "0.6.1",
-    "nitro-ui-navigation": "0.6.1",
-    "nitro-ui-glass": "0.6.1",
-    "nitro-links": "0.6.1",
-    "nitro-ui-cli": "0.6.1",
+    "nitro-ui-core": "0.8.0",
+    "nitro-ui-renderer": "0.8.0",
+    "nitro-ui-navigation": "0.8.0",
+    "nitro-ui-glass": "0.8.0",
+    "nitro-links": "0.8.0",
+    "nitro-ui-cli": "0.8.0",
     "react": "19.3.0",
     "nitro-ui-toasts": "file:..",
     "dorisha": "0.4.1",
@@ -28,7 +28,7 @@
   },
   "devDependencies": {
     "@types/react": "19.3.0",
-    "nitro-ui-harness": "0.6.1",
+    "nitro-ui-harness": "0.8.0",
     "typescript": "7.0.2"
   }
 }
